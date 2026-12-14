@@ -5,8 +5,8 @@
   "description": "Copy-and-paste components for ForgeStack (Next.js + Firebase) apps, served as a shadcn registry.",
   "scripts": {
     "dev": "next dev",
-    "registry": "shadcn build",
-    "prebuild": "shadcn build && node scripts/llms.mjs",
+    "registry": "node scripts/make-registry.mjs && shadcn build",
+    "prebuild": "node scripts/make-registry.mjs && shadcn build && node scripts/llms.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint"

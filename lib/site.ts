@@ -4,7 +4,7 @@ export const SITE_URL = (
 ).replace(/\/$/, "");
 
 export const links = {
-  home: "https://forgestack-website.vercel.app",
+  home: "https://forgestack.vercel.app",
   docs: "https://forgestack-docs.vercel.app",
   github: "https://github.com/create-forgestack/components",
   cli: "https://github.com/tmonga2208/create-forgestack",

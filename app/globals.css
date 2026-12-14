@@ -1,0 +1,112 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+
+  /* Site chrome, same as the ForgeStack landing page. */
+  --color-paper: #fbfaf7;
+  --color-ink: #141210;
+  --color-line: #e7e2da;
+  --color-soot: #121010;
+
+  /* What the registry adds to a project (cssVars.theme). */
+  --color-flame: #e5091b;
+  --color-ember: #ff5a00;
+  --color-gold: #f5b400;
+
+  /* shadcn tokens, so the parts render as they would in a ForgeStack app. */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--muted);
+  --color-accent-foreground: var(--foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-destructive: var(--color-flame);
+}
+
+:root {
+  color-scheme: light;
+  --background: #fffdfa;
+  --foreground: #141210;
+  --card: #ffffff;
+  --card-foreground: #141210;
+  --popover: #ffffff;
+  --popover-foreground: #141210;
+  --primary: #141210;
+  --primary-foreground: #fbfaf7;
+  --muted: #f3efe8;
+  --muted-foreground: #6f6a63;
+  --border: #e7e2da;
+  --input: #ddd6cb;
+  --ring: #ff5a00;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #141110;
+  --foreground: #f5f1ea;
+  --card: #1b1715;
+  --card-foreground: #f5f1ea;
+  --popover: #1f1a18;
+  --popover-foreground: #f5f1ea;
+  --primary: #f5f1ea;
+  --primary-foreground: #141110;
+  --muted: #27211d;
+  --muted-foreground: #a69e94;
+  --border: #322b26;
+  --input: #3d3530;
+  --ring: #ff5a00;
+}
+
+html {
+  scroll-padding-top: 88px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+::selection {
+  background: #ff5a00;
+  color: #fff;
+}
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Shiki output inside our code panels. */
+.shiki-wrap pre {
+  margin: 0;
+  padding: 1rem 0;
+  overflow-x: auto;
+  background: transparent !important;
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+.shiki-wrap code { display: grid; min-width: max-content; }
+.shiki-wrap .line { padding: 0 1.25rem; min-height: 1.7em; }
+
+@keyframes rise {
+  from { opacity: 0; filter: blur(10px); transform: translateY(0.25em); }
+  to { opacity: 1; filter: blur(0); transform: none; }
+}
+.rise { display: inline-block; animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

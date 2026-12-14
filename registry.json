@@ -1,0 +1,530 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "forgestack",
+  "homepage": "https://github.com/create-forgestack/components",
+  "items": [
+    {
+      "name": "fire-button",
+      "type": "registry:ui",
+      "title": "Fire button",
+      "description": "The ForgeStack button: fire gradient, ink, outline and ghost, with a loading state.",
+      "files": [
+        {
+          "path": "registry/forgestack/fire-button/fire-button.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "flame": "#e5091b",
+          "ember": "#ff5a00",
+          "gold": "#f5b400"
+        },
+        "dark": {
+          "flame": "#e5091b",
+          "ember": "#ff5a00",
+          "gold": "#f5b400"
+        }
+      },
+      "categories": [
+        "ui"
+      ]
+    },
+    {
+      "name": "keycap",
+      "type": "registry:ui",
+      "title": "Keycap",
+      "description": "A physical-looking key for shortcuts, or for one word in a headline.",
+      "files": [
+        {
+          "path": "registry/forgestack/keycap/keycap.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "flame": "#e5091b",
+          "ember": "#ff5a00",
+          "gold": "#f5b400"
+        },
+        "dark": {
+          "flame": "#e5091b",
+          "ember": "#ff5a00",
+          "gold": "#f5b400"
+        }
+      },
+      "categories": [
+        "ui"
+      ]
+    },
+    {
+      "name": "copy-button",
+      "type": "registry:ui",
+      "title": "Copy button",
+      "description": "Copies text with an icon that flips to a check. Has a fallback for blocked clipboards.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "registry/forgestack/copy-button/copy-button.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "flame": "#e5091b",
+          "ember": "#ff5a00",
+          "gold": "#f5b400"
+        },
+        "dark": {
+          "flame": "#e5091b",
+          "ember": "#ff5a00",
+          "gold": "#f5b400"
+        }
+      },
+      "categories": [
+        "ui"
+      ]
+    },
+    {
+      "name": "code-block",
+      "type": "registry:ui",
+      "title": "Code block",
+      "description": "A dark code panel with file name, copy button, line numbers, marked lines and light highlighting. No dependencies.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "registry/forgestack/code-block/code-block.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "flame": "#e5091b",
+          "ember": "#ff5a00",
+          "gold": "#f5b400"
+        },
+        "dark": {
+          "flame": "#e5091b",
+          "ember": "#ff5a00",
+          "gold": "#f5b400"
+        }
+      },
+      "categories": [
+        "ui"
+      ]
+    },
+    {
+      "name": "terminal",
+      "type": "registry:ui",
+      "title": "Terminal",
+      "description": "Types out commands and prints output line by line when it scrolls into view. Has Replay.",
+      "files": [
+        {
+          "path": "registry/forgestack/terminal/terminal.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "flame": "#e5091b",
+          "ember": "#ff5a00",
+          "gold": "#f5b400"
+        },
+        "dark": {
+          "flame": "#e5091b",
+          "ember": "#ff5a00",
+          "gold": "#f5b400"
+        }
+      },
+      "categories": [
+        "ui"
+      ]
+    },
+    {
+      "name": "status-pill",
+      "type": "registry:ui",
+      "title": "Status pill",
+      "description": "A status label with a dot for deploys, jobs and payments: live, building, queued, failed, idle.",
+      "files": [
+        {
+          "path": "registry/forgestack/status-pill/status-pill.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "flame": "#e5091b",
+          "ember": "#ff5a00",
+          "gold": "#f5b400"
+        },
+        "dark": {
+          "flame": "#e5091b",
+          "ember": "#ff5a00",
+          "gold": "#f5b400"
+        }
+      },
+      "categories": [
+        "ui"
+      ]
+    },
+    {
+      "name": "stat-card",
+      "type": "registry:ui",
+      "title": "Stat card",
+      "description": "A metric tile with change against last period and a fire-gradient sparkline.",
+      "files": [
+        {
+          "path": "registry/forgestack/stat-card/stat-card.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "flame": "#e5091b",
+          "ember": "#ff5a00",
+          "gold": "#f5b400"
+        },
+        "dark": {
+          "flame": "#e5091b",
+          "ember": "#ff5a00",
+          "gold": "#f5b400"
+        }
+      },
+      "categories": [
+        "ui"
+      ]
+    },
+    {
+      "name": "password-input",
+      "type": "registry:ui",
+      "title": "Password input",
+      "description": "Password field with show/hide and an optional four-step strength meter.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "registry/forgestack/password-input/password-input.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "flame": "#e5091b",
+          "ember": "#ff5a00",
+          "gold": "#f5b400"
+        },
+        "dark": {
+          "flame": "#e5091b",
+          "ember": "#ff5a00",
+          "gold": "#f5b400"
+        }
+      },
+      "categories": [
+        "ui"
+      ]
+    },
+    {
+      "name": "empty-state",
+      "type": "registry:ui",
+      "title": "Empty state",
+      "description": "What to show when a list or page has nothing in it yet, with an action.",
+      "files": [
+        {
+          "path": "registry/forgestack/empty-state/empty-state.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "flame": "#e5091b",
+          "ember": "#ff5a00",
+          "gold": "#f5b400"
+        },
+        "dark": {
+          "flame": "#e5091b",
+          "ember": "#ff5a00",
+          "gold": "#f5b400"
+        }
+      },
+      "categories": [
+        "ui"
+      ]
+    },
+    {
+      "name": "grid-paper",
+      "type": "registry:ui",
+      "title": "Grid paper",
+      "description": "Faint graph-paper lines for the back of a hero or section, with a fade.",
+      "files": [
+        {
+          "path": "registry/forgestack/grid-paper/grid-paper.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "flame": "#e5091b",
+          "ember": "#ff5a00",
+          "gold": "#f5b400"
+        },
+        "dark": {
+          "flame": "#e5091b",
+          "ember": "#ff5a00",
+          "gold": "#f5b400"
+        }
+      },
+      "categories": [
+        "ui"
+      ]
+    },
+    {
+      "name": "auth-card",
+      "type": "registry:component",
+      "title": "Auth card",
+      "description": "Sign in, sign up, Google and password reset on Firebase Auth, with plain-English errors.",
+      "dependencies": [
+        "lucide-react",
+        "firebase"
+      ],
+      "files": [
+        {
+          "path": "registry/forgestack/auth-card/auth-card.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "flame": "#e5091b",
+          "ember": "#ff5a00",
+          "gold": "#f5b400"
+        },
+        "dark": {
+          "flame": "#e5091b",
+          "ember": "#ff5a00",
+          "gold": "#f5b400"
+        }
+      },
+      "categories": [
+        "firebase"
+      ]
+    },
+    {
+      "name": "auth-gate",
+      "type": "registry:component",
+      "title": "Auth gate",
+      "description": "Shows content only to signed-in users, plus a useAuthUser() hook.",
+      "dependencies": [
+        "firebase"
+      ],
+      "files": [
+        {
+          "path": "registry/forgestack/auth-gate/auth-gate.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "flame": "#e5091b",
+          "ember": "#ff5a00",
+          "gold": "#f5b400"
+        },
+        "dark": {
+          "flame": "#e5091b",
+          "ember": "#ff5a00",
+          "gold": "#f5b400"
+        }
+      },
+      "categories": [
+        "firebase"
+      ]
+    },
+    {
+      "name": "upload-dropzone",
+      "type": "registry:component",
+      "title": "Upload dropzone",
+      "description": "Drag-and-drop uploads to Firebase Storage with per-file progress and size limits.",
+      "dependencies": [
+        "lucide-react",
+        "firebase"
+      ],
+      "files": [
+        {
+          "path": "registry/forgestack/upload-dropzone/upload-dropzone.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "flame": "#e5091b",
+          "ember": "#ff5a00",
+          "gold": "#f5b400"
+        },
+        "dark": {
+          "flame": "#e5091b",
+          "ember": "#ff5a00",
+          "gold": "#f5b400"
+        }
+      },
+      "categories": [
+        "firebase"
+      ]
+    },
+    {
+      "name": "waitlist-form",
+      "type": "registry:component",
+      "title": "Waitlist form",
+      "description": "Email sign-up that saves to Firestore once per address. Swap in any handler.",
+      "dependencies": [
+        "lucide-react",
+        "firebase"
+      ],
+      "files": [
+        {
+          "path": "registry/forgestack/waitlist-form/waitlist-form.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "flame": "#e5091b",
+          "ember": "#ff5a00",
+          "gold": "#f5b400"
+        },
+        "dark": {
+          "flame": "#e5091b",
+          "ember": "#ff5a00",
+          "gold": "#f5b400"
+        }
+      },
+      "categories": [
+        "firebase"
+      ]
+    },
+    {
+      "name": "live-list",
+      "type": "registry:component",
+      "title": "Live list",
+      "description": "A list that stays in sync with a Firestore collection, with loading, empty and error states.",
+      "dependencies": [
+        "firebase"
+      ],
+      "files": [
+        {
+          "path": "registry/forgestack/live-list/live-list.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "flame": "#e5091b",
+          "ember": "#ff5a00",
+          "gold": "#f5b400"
+        },
+        "dark": {
+          "flame": "#e5091b",
+          "ember": "#ff5a00",
+          "gold": "#f5b400"
+        }
+      },
+      "categories": [
+        "firebase"
+      ]
+    },
+    {
+      "name": "user-menu",
+      "type": "registry:component",
+      "title": "User menu",
+      "description": "Avatar button with an account menu and sign out. Falls back to initials.",
+      "dependencies": [
+        "lucide-react",
+        "firebase"
+      ],
+      "files": [
+        {
+          "path": "registry/forgestack/user-menu/user-menu.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "flame": "#e5091b",
+          "ember": "#ff5a00",
+          "gold": "#f5b400"
+        },
+        "dark": {
+          "flame": "#e5091b",
+          "ember": "#ff5a00",
+          "gold": "#f5b400"
+        }
+      },
+      "categories": [
+        "firebase"
+      ]
+    },
+    {
+      "name": "pricing-table",
+      "type": "registry:component",
+      "title": "Pricing table",
+      "description": "Plans with a monthly/yearly switch and a highlighted plan.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "registry/forgestack/pricing-table/pricing-table.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "flame": "#e5091b",
+          "ember": "#ff5a00",
+          "gold": "#f5b400"
+        },
+        "dark": {
+          "flame": "#e5091b",
+          "ember": "#ff5a00",
+          "gold": "#f5b400"
+        }
+      },
+      "categories": [
+        "sections"
+      ]
+    },
+    {
+      "name": "dashboard-shell",
+      "type": "registry:component",
+      "title": "Dashboard shell",
+      "description": "App layout with sidebar, slide-in menu on phones and a sticky top bar.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "registry/forgestack/dashboard-shell/dashboard-shell.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "flame": "#e5091b",
+          "ember": "#ff5a00",
+          "gold": "#f5b400"
+        },
+        "dark": {
+          "flame": "#e5091b",
+          "ember": "#ff5a00",
+          "gold": "#f5b400"
+        }
+      },
+      "categories": [
+        "sections"
+      ]
+    }
+  ]
+}

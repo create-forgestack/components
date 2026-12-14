@@ -1,0 +1,177 @@
+"use client";
+
+import * as React from "react";
+import { Check, Upload, X } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+export type UploadFn = (file: File, path: string, onProgress: (percent: number) => void) => Promise<string>;
+
+/** Default upload: Firebase Storage from `@/lib/firebase`, with progress. Resolves to the download URL. */
+export const firebaseUpload: UploadFn = async (file, path, onProgress) => {
+  const [{ ref, uploadBytesResumable, getDownloadURL }, { storage }] = await Promise.all([
+    import("firebase/storage"),
+    import("@/lib/firebase"),
+  ]);
+  const task = uploadBytesResumable(ref(storage, path), file, { contentType: file.type });
+  await new Promise<void>((resolve, reject) => {
+    task.on("state_changed", (s) => onProgress((s.bytesTransferred / s.totalBytes) * 100), reject, () => resolve());
+  });
+  return getDownloadURL(task.snapshot.ref);
+};
+
+type Item = { id: string; file: File; progress: number; status: "uploading" | "done" | "error"; url?: string; error?: string };
+
+export interface UploadDropzoneProps {
+  /** Same as the input's accept, like "image/*" or ".pdf,.csv". */
+  accept?: string;
+  multiple?: boolean;
+  /** Files larger than this are refused before upload. */
+  maxSizeMB?: number;
+  /** Where each file goes in the bucket. Defaults to `uploads/<time>-<name>`. */
+  path?: (file: File) => string;
+  /** Swap in your own upload, or a mock. Defaults to Firebase Storage. */
+  upload?: UploadFn;
+  onUploaded?: (url: string, file: File) => void;
+  hint?: React.ReactNode;
+  className?: string;
+}
+
+function size(bytes: number) {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 ** 2) return `${(bytes / 1024).toFixed(0)} KB`;
+  return `${(bytes / 1024 ** 2).toFixed(1)} MB`;
+}
+
+export function UploadDropzone({
+  accept,
+  multiple = true,
+  maxSizeMB = 10,
+  path = (f) => `uploads/${Date.now()}-${f.name.replace(/[^\w.-]+/g, "-")}`,
+  upload = firebaseUpload,
+  onUploaded,
+  hint,
+  className,
+}: UploadDropzoneProps) {
+  const [items, setItems] = React.useState<Item[]>([]);
+  const [over, setOver] = React.useState(false);
+  const input = React.useRef<HTMLInputElement>(null);
+
+  const patch = (id: string, p: Partial<Item>) => setItems((list) => list.map((it) => (it.id === id ? { ...it, ...p } : it)));
+
+  function add(files: FileList | File[]) {
+    const list = Array.from(files).slice(0, multiple ? undefined : 1);
+    for (const file of list) {
+      const id = `${file.name}-${file.size}-${Math.random().toString(36).slice(2, 7)}`;
+      if (file.size > maxSizeMB * 1024 ** 2) {
+        setItems((l) => [...l, { id, file, progress: 0, status: "error", error: `Over ${maxSizeMB} MB` }]);
+        continue;
+      }
+      setItems((l) => [...l, { id, file, progress: 0, status: "uploading" }]);
+      upload(file, path(file), (p) => patch(id, { progress: p }))
+        .then((url) => {
+          patch(id, { status: "done", progress: 100, url });
+          onUploaded?.(url, file);
+        })
+        .catch(() => patch(id, { status: "error", error: "Upload failed" }));
+    }
+  }
+
+  return (
+    <div data-slot="upload-dropzone" className={cn("w-full", className)}>
+      <button
+        type="button"
+        onClick={() => input.current?.click()}
+        onDragOver={(e) => {
+          e.preventDefault();
+          setOver(true);
+        }}
+        onDragLeave={() => setOver(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setOver(false);
+          if (e.dataTransfer.files.length) add(e.dataTransfer.files);
+        }}
+        className={cn(
+          "group relative flex w-full flex-col items-center justify-center gap-3 overflow-hidden rounded-2xl border-[1.5px] border-dashed border-border bg-background px-6 py-10 text-center transition",
+          "hover:border-ember/60 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ember/25",
+          over && "border-ember bg-ember/5",
+        )}
+      >
+        <span
+          className={cn(
+            "grid size-12 place-items-center rounded-2xl bg-muted text-muted-foreground transition",
+            "group-hover:bg-linear-100 group-hover:from-flame group-hover:via-ember group-hover:to-gold group-hover:text-white",
+            over && "scale-110 bg-linear-100 from-flame via-ember to-gold text-white",
+          )}
+        >
+          <Upload className="size-5" />
+        </span>
+        <span className="text-sm font-medium text-foreground">
+          {over ? "Drop to upload" : (
+            <>
+              Drag files here or <span className="text-ember underline decoration-ember/40 underline-offset-4">browse</span>
+            </>
+          )}
+        </span>
+        <span className="text-xs text-muted-foreground">{hint ?? `Up to ${maxSizeMB} MB each`}</span>
+      </button>
+      <input
+        ref={input}
+        type="file"
+        hidden
+        accept={accept}
+        multiple={multiple}
+        onChange={(e) => {
+          if (e.target.files) add(e.target.files);
+          e.target.value = "";
+        }}
+      />
+
+      {items.length > 0 && (
+        <ul className="mt-3 grid gap-2" aria-live="polite">
+          {items.map((it) => (
+            <li key={it.id} className="flex items-center gap-3 rounded-xl border border-border bg-card px-3 py-2.5 text-sm">
+              <div className="min-w-0 flex-1">
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="truncate font-medium text-foreground">{it.file.name}</span>
+                  <span
+                    className={cn(
+                      "shrink-0 text-xs tabular-nums",
+                      it.status === "error" ? "text-flame" : "text-muted-foreground",
+                    )}
+                  >
+                    {it.status === "error" ? it.error : it.status === "done" ? size(it.file.size) : `${Math.round(it.progress)}%`}
+                  </span>
+                </div>
+                <div className="mt-2 h-1 overflow-hidden rounded-full bg-muted">
+                  <div
+                    className={cn(
+                      "h-full rounded-full transition-[width] duration-300",
+                      it.status === "error" ? "bg-flame" : "bg-linear-to-r from-flame via-ember to-gold",
+                    )}
+                    style={{ width: `${it.status === "error" ? 100 : it.progress}%` }}
+                  />
+                </div>
+              </div>
+              {it.status === "done" ? (
+                <span className="grid size-7 shrink-0 place-items-center rounded-full bg-emerald-500/10 text-emerald-600">
+                  <Check className="size-3.5" />
+                  <span className="sr-only">Uploaded</span>
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setItems((l) => l.filter((x) => x.id !== it.id))}
+                  aria-label={`Remove ${it.file.name} from the list`}
+                  className="grid size-7 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+                >
+                  <X className="size-3.5" />
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

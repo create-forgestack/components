@@ -38,7 +38,7 @@ export default function Home() {
             <div className="min-w-0">
               <p className="rise flex items-center gap-2 text-sm font-medium text-[#6f6a63]">
                 <span className="size-2 rounded-full bg-linear-100 from-flame to-gold" />
-                {PARTS.length} parts for Next.js + Firebase
+                {PARTS.length} parts for create-forgestack apps
               </p>
               <h1 className="mt-5 text-[clamp(2.75rem,8.4vw,6.4rem)] font-bold leading-[0.95] tracking-[-0.045em]">
                 <span className="block">
@@ -56,10 +56,14 @@ export default function Home() {
                 </span>
               </h1>
               <p className="mt-8 max-w-lg text-[17px] leading-relaxed text-[#6f6a63] sm:text-lg">
-                Sign-in, uploads, live lists, waitlists and dashboards, already talking to Firebase. Each part is one file
-                that lands in your project, so you change it like your own code.
+                Sign-in, uploads, live lists, waitlists and dashboards, built on the hooks your ForgeStack template already
+                has. Each part is one file that lands next to them, so you change it like your own code.
               </p>
               <div className="mt-8 max-w-xl">
+                <p className="mb-3 text-[13px] text-[#6f6a63]">
+                  No app yet? Start with{" "}
+                  <code className="rounded bg-black/5 px-1.5 py-0.5 font-mono text-[12.5px] text-ink">npx create-forgestack my-app</code>
+                </p>
                 <CommandBar big command={`npx shadcn@latest add ${itemUrl("auth-card")}`} />
                 <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-[#6f6a63]">
                   <Link href="/installation" className="font-medium text-ink underline decoration-ember/50 underline-offset-4 hover:decoration-ember">

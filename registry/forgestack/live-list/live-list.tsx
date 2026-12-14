@@ -1,36 +1,52 @@
 "use client";
 
 import * as React from "react";
+import { Timestamp, collection, limit as take, onSnapshot, orderBy as sortBy, query } from "firebase/firestore";
+import { database } from "@/lib/firebase";
+import { db } from "@/hooks/useDB";
+import { subscribeToData } from "@/hooks/useRealtimeDB";
 import { cn } from "@/lib/utils";
 
 export type LiveDoc<T> = T & { id: string };
 export type SubscribeFn<T> = (onData: (docs: LiveDoc<T>[]) => void, onError: (error: Error) => void) => () => void;
 
-/** Default source: a Firestore collection, kept live with onSnapshot. */
+// Same shape as the template's getCollection: Firestore Timestamps come back as Dates.
+function toDates(data: Record<string, unknown>) {
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(data)) out[k] = v instanceof Timestamp ? v.toDate() : v;
+  return out;
+}
+
+/** Firestore, kept live with onSnapshot on the template's `db`. */
 export function firestoreCollection<T>(
   path: string,
   options: { orderBy?: string; direction?: "asc" | "desc"; limit?: number } = {},
 ): SubscribeFn<T> {
   return (onData, onError) => {
-    let stop = () => {};
-    let cancelled = false;
-    Promise.all([import("firebase/firestore"), import("@/lib/firebase")])
-      .then(([fs, { db }]) => {
-        if (cancelled) return;
-        const parts = [
-          ...(options.orderBy ? [fs.orderBy(options.orderBy, options.direction ?? "desc")] : []),
-          ...(options.limit ? [fs.limit(options.limit)] : []),
-        ];
-        stop = fs.onSnapshot(
-          fs.query(fs.collection(db, path), ...parts),
-          (snap) => onData(snap.docs.map((d) => ({ ...(d.data() as T), id: d.id }))),
-          onError,
-        );
-      })
-      .catch(onError);
+    const parts = [
+      ...(options.orderBy ? [sortBy(options.orderBy, options.direction ?? "desc")] : []),
+      ...(options.limit ? [take(options.limit)] : []),
+    ];
+    return onSnapshot(
+      query(collection(db, path), ...parts),
+      (snap) => onData(snap.docs.map((d) => ({ ...(toDates(d.data()) as T), id: d.id }))),
+      onError,
+    );
+  };
+}
+
+/** Realtime Database, through the template's `subscribeToData`. Each child of `path` becomes a row. */
+export function realtimeList<T>(path: string): SubscribeFn<T> {
+  return (onData) => {
+    let live = true;
+    const stop: unknown = subscribeToData<Record<string, T>>(database, path, (value) => {
+      if (!live) return;
+      onData(Object.entries(value ?? {}).map(([id, v]) => ({ ...(v as T), id })));
+    });
     return () => {
-      cancelled = true;
-      stop();
+      live = false;
+      // create-forgestack 2.3+ returns the unsubscribe; older templates don't, so we just stop listening.
+      if (typeof stop === "function") stop();
     };
   };
 }
@@ -38,6 +54,8 @@ export function firestoreCollection<T>(
 export interface LiveListProps<T> {
   /** Firestore collection path, like "todos" or `users/${uid}/notes`. */
   path?: string;
+  /** Read from Realtime Database instead of Firestore. */
+  source?: "firestore" | "realtime";
   orderBy?: string;
   direction?: "asc" | "desc";
   limit?: number;
@@ -54,6 +72,7 @@ export interface LiveListProps<T> {
 /** A list that stays in sync with the database, with loading, empty and error states built in. */
 export function LiveList<T>({
   path,
+  source: kind = "firestore",
   orderBy,
   direction,
   limit,
@@ -65,7 +84,11 @@ export function LiveList<T>({
 }: LiveListProps<T>) {
   const [docs, setDocs] = React.useState<LiveDoc<T>[] | null>(null);
   const [error, setError] = React.useState<Error | null>(null);
-  const [source] = React.useState(() => subscribe ?? (path ? firestoreCollection<T>(path, { orderBy, direction, limit }) : null));
+  const [source] = React.useState(
+    () =>
+      subscribe ??
+      (!path ? null : kind === "realtime" ? realtimeList<T>(path) : firestoreCollection<T>(path, { orderBy, direction, limit })),
+  );
 
   React.useEffect(() => {
     if (!source) return;

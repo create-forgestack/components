@@ -5,7 +5,8 @@ import { StatusPill } from "@/registry/forgestack/status-pill/status-pill";
 import { StatCard } from "@/registry/forgestack/stat-card/stat-card";
 import { KeyCombo } from "@/registry/forgestack/keycap/keycap";
 import { WaitlistForm } from "@/registry/forgestack/waitlist-form/waitlist-form";
-import { UserMenu } from "@/registry/forgestack/user-menu/user-menu";
+import { UserMenu, UserAvatar } from "@/registry/forgestack/user-menu/user-menu";
+import { LogOut } from "lucide-react";
 
 /** Real parts laid out on the bench for the hero. */
 export function Showcase() {
@@ -66,17 +67,33 @@ const TOP = new Set(["auth-card", "pricing-table", "dashboard-shell", "code-bloc
 
 /** A small, non-interactive render of a part for the catalog cards. */
 export function Thumb({ name }: { name: string }) {
-  if (name === "user-menu")
+  if (name === "user-menu") {
+    // The real menu opens in a portal, so the card shows the button plus a still of the open menu.
+    const ada = { displayName: "Ada Lovelace", email: "ada@forgestack.dev" };
     return (
-      <div inert className="pointer-events-none flex h-full justify-center pt-4">
-        <UserMenu
-          open
-          user={{ displayName: "Ada Lovelace", email: "ada@forgestack.dev" }}
-          items={[{ label: "Profile" }, { label: "Billing" }]}
-          onSignOut={() => {}}
-        />
+      <div inert className="pointer-events-none flex h-full flex-col items-end px-6 pt-4">
+        <UserMenu user={ada} items={[]} onSignOut={() => {}} />
+        <div className="mt-2 w-60 rounded-2xl border border-border bg-popover p-1.5 text-sm shadow-[0_20px_50px_-20px_rgb(0_0_0/0.35)]">
+          <div className="flex items-center gap-3 px-2.5 pb-3 pt-2">
+            <UserAvatar user={ada} className="size-9" />
+            <span className="min-w-0">
+              <span className="block truncate font-semibold">{ada.displayName}</span>
+              <span className="block truncate text-xs text-muted-foreground">{ada.email}</span>
+            </span>
+          </div>
+          <div className="-mx-1.5 my-1 h-px bg-border" />
+          {["Profile", "Billing"].map((l) => (
+            <div key={l} className="rounded-lg px-2.5 py-2">{l}</div>
+          ))}
+          <div className="-mx-1.5 my-1 h-px bg-border" />
+          <div className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-flame">
+            <LogOut className="size-4" />
+            Sign out
+          </div>
+        </div>
       </div>
     );
+  }
   const top = TOP.has(name);
   return (
     <div

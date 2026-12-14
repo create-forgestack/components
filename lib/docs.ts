@@ -18,10 +18,11 @@ export default function LoginPage() {
       ["onSuccess", "(mode) => void", "-", "Runs after sign-in, sign-up or Google. Redirect here."],
       ["defaultMode", '"sign-in" | "sign-up"', '"sign-in"', "Which tab opens first."],
       ["google", "boolean", "true", "Show Continue with Google."],
-      ["handlers", "Partial<AuthHandlers>", "Firebase", "Replace signIn, signUp, google or resetPassword."],
+      ["handlers", "Partial<AuthHandlers>", "useAuth hooks", "Replace signIn, signUp, google or resetPassword."],
       ["brand", "ReactNode", "-", "Your logo above the title."],
     ],
     notes: [
+      "Uses handleSignIn, handleSignUp and handleGoogleAuth from your src/hooks/useAuth, and writes users/<uid> with addData so useUser() has the name.",
       "Turn on Email/Password and Google under Authentication > Sign-in method in the Firebase console.",
       "Errors are turned into plain sentences by authErrorMessage(), which you can reuse.",
     ],
@@ -45,7 +46,7 @@ export default function Dashboard() {
     ],
     notes: [
       "This hides UI only. Protect the data with Firestore and Storage security rules.",
-      "useAuthUser() gives you { user, loading } anywhere in a client component.",
+      "Reads useUser() from your src/context/usercontext. On templates older than 2.3 it can't tell checking from signed out, so the fallback shows for a moment.",
     ],
   },
   "upload-dropzone": {
@@ -61,9 +62,13 @@ export default function Dashboard() {
       ["maxSizeMB", "number", "10", "Bigger files are refused before upload."],
       ["path", "(file) => string", "uploads/<time>-<name>", "Where the file goes in your bucket."],
       ["onUploaded", "(url, file) => void", "-", "Gets the download URL."],
-      ["upload", "UploadFn", "Firebase Storage", "Use another store, like ImageKit or S3."],
+      ["provider", '"firebase" | "imagekit"', '"firebase"', "uploadFile from useStorage, or sendData from useImageKit."],
+      ["upload", "UploadFn", "-", "Any other store, like S3, or a mock."],
     ],
-    notes: ["Storage rules decide who can write where. Match the path you pick here."],
+    notes: [
+      "Storage rules decide who can write where. Match the path you pick here.",
+      "Progress shows with create-forgestack 2.3 and later. Older templates show a moving bar instead.",
+    ],
   },
   "waitlist-form": {
     usage: `<WaitlistForm
@@ -72,7 +77,7 @@ export default function Dashboard() {
 />`,
     props: [
       ["collectionName", "string", '"waitlist"', "Firestore collection for each sign-up."],
-      ["onJoin", "(email) => Promise", "Firestore", "Send it to your own API or email tool instead."],
+      ["onJoin", "(email) => Promise", "addData", "Send it to your own API or email tool instead."],
       ["buttonLabel", "string", '"Join the waitlist"', "Text on the button."],
       ["successMessage", "ReactNode", "-", "Shown after a sign-up."],
       ["note", "ReactNode", "-", "Small text under the field."],
@@ -89,28 +94,28 @@ export default function Dashboard() {
   renderItem={(todo) => <div className="px-4 py-3">{todo.title}</div>}
 />`,
     props: [
-      ["path", "string", "-", "Firestore collection path."],
+      ["path", "string", "-", "Firestore collection path, or a Realtime Database path."],
+      ["source", '"firestore" | "realtime"', '"firestore"', "Firestore uses your db from useDB, Realtime uses subscribeToData."],
       ["orderBy / direction / limit", "string / asc|desc / number", "- / desc / -", "Query options."],
       ["renderItem", "(doc) => ReactNode", "-", "One row. doc.id is included."],
       ["empty", "ReactNode", "Nothing here yet.", "Shown for an empty collection."],
-      ["subscribe", "SubscribeFn", "-", "Any other live source, like Realtime Database."],
+      ["subscribe", "SubscribeFn", "-", "Any other live source, or a mock."],
     ],
     notes: ["orderBy with a filter may need a Firestore index. The console error links straight to creating it."],
   },
   "user-menu": {
     usage: `"use client";
 import { UserMenu } from "@/components/user-menu";
-import { useUser } from "@/context/usercontext";
 
+// Shows nothing when signed out. The user comes from your useUser() context.
 export function Account() {
-  const { user } = useUser();
-  if (!user) return null;
-  return <UserMenu user={user} items={[{ label: "Settings", href: "/settings" }]} />;
+  return <UserMenu items={[{ label: "Settings", href: "/settings" }]} />;
 }`,
     props: [
-      ["user", "{ displayName, email, photoURL }", "-", "The ForgeStack useUser() user fits as is."],
+      ["user", "{ displayName, email, photoURL }", "useUser()", "Pass one to show someone else, or null to hide."],
       ["items", "{ label, href?, onSelect?, icon? }[]", "[]", "Rows above Sign out."],
-      ["onSignOut", "() => Promise", "Firebase signOut", "Replace if you sign out elsewhere."],
+      ["onSignOut", "() => Promise", "handleLogout", "Replace if you sign out elsewhere."],
+      ["onSignedOut", "() => void", "-", "Runs after signing out, for example to go home."],
       ["showName", "boolean", "true", "Name next to the avatar on wider screens."],
     ],
   },

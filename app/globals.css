@@ -54,7 +54,9 @@
   --ring: #ff5a00;
 }
 
-.dark {
+/* Menus and popovers open in a portal on <body>, so a dark preview passes its colors to them too. */
+.dark,
+body[data-preview-dark] > [data-radix-popper-content-wrapper] {
   color-scheme: dark;
   --background: #141110;
   --foreground: #f5f1ea;

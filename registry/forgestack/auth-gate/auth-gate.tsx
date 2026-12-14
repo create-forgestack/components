@@ -1,30 +1,12 @@
 "use client";
 
 import * as React from "react";
-import type { User } from "firebase/auth";
+import { useUser } from "@/context/usercontext";
 
-/** The signed-in Firebase user, or null. `loading` is true until Firebase has checked. */
-export function useAuthUser() {
-  const [state, setState] = React.useState<{ user: User | null; loading: boolean }>({ user: null, loading: true });
-
-  React.useEffect(() => {
-    let unsubscribe = () => {};
-    let cancelled = false;
-    Promise.all([import("firebase/auth"), import("@/lib/firebase")]).then(([{ onAuthStateChanged }, { auth }]) => {
-      if (cancelled) return;
-      unsubscribe = onAuthStateChanged(auth, (user) => setState({ user, loading: false }));
-    });
-    return () => {
-      cancelled = true;
-      unsubscribe();
-    };
-  }, []);
-
-  return state;
-}
+type ForgeUser = NonNullable<ReturnType<typeof useUser>["user"]>;
 
 export interface AuthGateProps {
-  children: React.ReactNode | ((user: User) => React.ReactNode);
+  children: React.ReactNode | ((user: ForgeUser) => React.ReactNode);
   /** Shown to signed-out visitors, like an `<AuthCard />` or a redirect. */
   fallback?: React.ReactNode;
   /** Shown while Firebase checks the session. Defaults to a quiet skeleton. */
@@ -32,22 +14,23 @@ export interface AuthGateProps {
 }
 
 /**
- * Shows its children only to signed-in users. This is a client-side check for the UI;
- * protect the data itself with Firestore and Storage security rules.
+ * Shows its children only to signed-in users, using the ForgeStack user context (`useUser()`).
+ * It hides UI only: protect the data with Firestore and Storage security rules.
  */
-export function AuthGate({ children, fallback = null, loading }: AuthGateProps) {
-  const { user, loading: checking } = useAuthUser();
-  return <AuthGateView user={user} checking={checking} fallback={fallback} loading={loading}>{children}</AuthGateView>;
+export function AuthGate(props: AuthGateProps) {
+  // `loading` arrived in create-forgestack 2.3; older templates don't have it.
+  const { user, loading } = useUser() as ReturnType<typeof useUser> & { loading?: boolean };
+  return <AuthGateView {...props} user={user} checking={loading ?? false} />;
 }
 
-/** The same gate without Firebase, for tests and previews: pass the user yourself. */
+/** The same gate with the user passed in, for tests and previews. */
 export function AuthGateView({
   user,
   checking = false,
   children,
   fallback = null,
   loading,
-}: AuthGateProps & { user: User | null; checking?: boolean }) {
+}: AuthGateProps & { user: ForgeUser | null; checking?: boolean }) {
   if (checking)
     return (
       <>

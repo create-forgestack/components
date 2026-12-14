@@ -2,10 +2,19 @@
 
 import * as React from "react";
 import { Eye, EyeOff } from "lucide-react";
+import { sendPasswordResetEmail } from "firebase/auth";
+import { auth } from "@/lib/firebase";
+import { handleGoogleAuth, handleSignIn, handleSignUp } from "@/hooks/useAuth";
+import { addData } from "@/hooks/useDB";
+import { useUser } from "@/context/usercontext";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 
 type Mode = "sign-in" | "sign-up";
 
+/** What each action does. The defaults use the ForgeStack hooks; pass your own to test or to change them. */
 export interface AuthHandlers {
   signIn: (email: string, password: string) => Promise<unknown>;
   signUp: (email: string, password: string, name: string) => Promise<unknown>;
@@ -13,29 +22,25 @@ export interface AuthHandlers {
   resetPassword: (email: string) => Promise<unknown>;
 }
 
-/** The default handlers: Firebase Auth from `@/lib/firebase`, loaded only when used. */
-export const firebaseAuthHandlers: AuthHandlers = {
-  async signIn(email, password) {
-    const [{ signInWithEmailAndPassword }, { auth }] = await Promise.all([import("firebase/auth"), import("@/lib/firebase")]);
-    await signInWithEmailAndPassword(auth, email, password);
-  },
-  async signUp(email, password, name) {
-    const [{ createUserWithEmailAndPassword, updateProfile }, { auth }] = await Promise.all([
-      import("firebase/auth"),
-      import("@/lib/firebase"),
-    ]);
-    const { user } = await createUserWithEmailAndPassword(auth, email, password);
-    if (name) await updateProfile(user, { displayName: name });
-  },
-  async google() {
-    const [{ GoogleAuthProvider, signInWithPopup }, { auth }] = await Promise.all([import("firebase/auth"), import("@/lib/firebase")]);
-    await signInWithPopup(auth, new GoogleAuthProvider());
-  },
-  async resetPassword(email) {
-    const [{ sendPasswordResetEmail }, { auth }] = await Promise.all([import("firebase/auth"), import("@/lib/firebase")]);
-    await sendPasswordResetEmail(auth, email);
-  },
-};
+// The template's helpers return { success, error } (create-forgestack 2.3+). Older ones return nothing,
+// so for those we check whether Firebase now has a signed-in user.
+type HookResult = { success?: boolean; error?: unknown } | void;
+function check(result: HookResult) {
+  if (result && result.success === false) throw result.error ?? new Error("auth/unknown");
+  if (!result && !auth.currentUser) throw Object.assign(new Error("auth/unknown"), { code: "auth/unknown" });
+}
+
+export interface AuthCardProps {
+  defaultMode?: Mode;
+  /** Replace any of the actions. Missing ones use the ForgeStack hooks. */
+  handlers?: Partial<AuthHandlers>;
+  /** Show the Google button. */
+  google?: boolean;
+  /** Runs after a successful sign-in or sign-up, for example to redirect. */
+  onSuccess?: (mode: Mode | "google") => void;
+  brand?: React.ReactNode;
+  className?: string;
+}
 
 const MESSAGES: Record<string, string> = {
   "auth/invalid-credential": "That email and password don't match an account.",
@@ -48,6 +53,7 @@ const MESSAGES: Record<string, string> = {
   "auth/network-request-failed": "Couldn't reach the server. Check your connection.",
   "auth/popup-blocked": "The browser blocked the Google window. Allow pop-ups and try again.",
   "auth/operation-not-allowed": "This sign-in method isn't turned on in Firebase yet.",
+  "auth/unknown": "That didn't work. Check your details and try again.",
 };
 
 /** Turns a Firebase Auth error into a sentence a person can act on. */
@@ -57,20 +63,25 @@ export function authErrorMessage(error: unknown) {
   return MESSAGES[code] ?? "Something went wrong. Try again.";
 }
 
-export interface AuthCardProps {
-  defaultMode?: Mode;
-  /** Swap in your own handlers, or mocks for tests. Missing ones use Firebase. */
-  handlers?: Partial<AuthHandlers>;
-  /** Show the Google button. */
-  google?: boolean;
-  /** Called after a successful sign-in or sign-up, for example to redirect. */
-  onSuccess?: (mode: Mode | "google") => void;
-  brand?: React.ReactNode;
-  className?: string;
-}
-
 export function AuthCard({ defaultMode = "sign-in", handlers, google = true, onSuccess, brand, className }: AuthCardProps) {
-  const h = { ...firebaseAuthHandlers, ...handlers };
+  const { setUser } = useUser();
+
+  // The ForgeStack way: the template's auth hooks, plus a users/<uid> profile that UserProvider reads.
+  const forgestack: AuthHandlers = {
+    signIn: async (email, password) => check(await handleSignIn(email, password)),
+    signUp: async (email, password, name) => {
+      check(await handleSignUp(email, password));
+      const user = auth.currentUser;
+      if (!user) return;
+      const profile = { uid: user.uid, email, displayName: name, photoURL: user.photoURL ?? "" };
+      await addData(`users/${user.uid}`, { ...profile, createdAt: new Date() });
+      setUser(profile);
+    },
+    google: async () => check(await handleGoogleAuth()),
+    resetPassword: (email) => sendPasswordResetEmail(auth, email),
+  };
+  const h = { ...forgestack, ...handlers };
+
   const [mode, setMode] = React.useState<Mode>(defaultMode);
   const [busy, setBusy] = React.useState<null | "form" | "google" | "reset">(null);
   const [error, setError] = React.useState<string | null>(null);
@@ -116,8 +127,7 @@ export function AuthCard({ defaultMode = "sign-in", handlers, google = true, onS
     run("reset", () => h.resetPassword(email), () => setNotice(`If ${email} has an account, a reset link is on its way.`));
   }
 
-  const field =
-    "h-10 w-full rounded-xl border border-input bg-background px-3 text-sm text-foreground outline-none transition placeholder:text-muted-foreground focus-visible:border-ember focus-visible:ring-3 focus-visible:ring-ember/20";
+  const field = "h-10 rounded-xl focus-visible:border-ember focus-visible:ring-ember/20";
 
   return (
     <div
@@ -158,15 +168,16 @@ export function AuthCard({ defaultMode = "sign-in", handlers, google = true, onS
 
       {google && (
         <>
-          <button
+          <Button
             type="button"
+            variant="outline"
             disabled={busy !== null}
             onClick={() => run("google", h.google, () => onSuccess?.("google"))}
-            className="mt-5 inline-flex h-10 w-full items-center justify-center gap-2.5 rounded-xl border border-border bg-background text-sm font-medium transition hover:bg-muted disabled:opacity-60"
+            className="mt-5 h-10 w-full gap-2.5 rounded-xl"
           >
             {busy === "google" ? <Spinner /> : <GoogleIcon />}
             Continue with Google
-          </button>
+          </Button>
           <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
             <span className="h-px flex-1 bg-border" />
             or with email
@@ -175,20 +186,16 @@ export function AuthCard({ defaultMode = "sign-in", handlers, google = true, onS
         </>
       )}
 
-      <form onSubmit={submit} className={cn("grid gap-4", !google && "mt-5")} noValidate={false}>
+      <form onSubmit={submit} className={cn("grid gap-4", !google && "mt-5")}>
         {mode === "sign-up" && (
           <div className="grid gap-1.5">
-            <label htmlFor={`${ids}-name`} className="text-sm font-medium">
-              Name
-            </label>
-            <input id={`${ids}-name`} name="name" autoComplete="name" placeholder="Ada Lovelace" className={field} />
+            <Label htmlFor={`${ids}-name`}>Name</Label>
+            <Input id={`${ids}-name`} name="name" autoComplete="name" placeholder="Ada Lovelace" className={field} />
           </div>
         )}
         <div className="grid gap-1.5">
-          <label htmlFor={`${ids}-email`} className="text-sm font-medium">
-            Email
-          </label>
-          <input
+          <Label htmlFor={`${ids}-email`}>Email</Label>
+          <Input
             ref={emailRef}
             id={`${ids}-email`}
             name="email"
@@ -201,9 +208,7 @@ export function AuthCard({ defaultMode = "sign-in", handlers, google = true, onS
         </div>
         <div className="grid gap-1.5">
           <div className="flex items-center justify-between">
-            <label htmlFor={`${ids}-password`} className="text-sm font-medium">
-              Password
-            </label>
+            <Label htmlFor={`${ids}-password`}>Password</Label>
             {mode === "sign-in" && (
               <button
                 type="button"
@@ -216,7 +221,7 @@ export function AuthCard({ defaultMode = "sign-in", handlers, google = true, onS
             )}
           </div>
           <div className="relative">
-            <input
+            <Input
               id={`${ids}-password`}
               name="password"
               type={show ? "text" : "password"}
@@ -249,14 +254,14 @@ export function AuthCard({ defaultMode = "sign-in", handlers, google = true, onS
           </p>
         )}
 
-        <button
+        <Button
           type="submit"
           disabled={busy !== null}
-          className="relative inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-linear-100 from-flame via-ember to-gold text-sm font-semibold text-white shadow-[0_12px_28px_-14px_var(--color-flame),inset_0_1px_0_rgb(255_255_255/0.28)] transition hover:brightness-110 active:translate-y-px disabled:opacity-70"
+          className="h-11 rounded-xl bg-linear-100 from-flame via-ember to-gold font-semibold text-white shadow-[0_12px_28px_-14px_var(--color-flame),inset_0_1px_0_rgb(255_255_255/0.28)] hover:brightness-110 active:translate-y-px disabled:opacity-70"
         >
           {busy === "form" && <Spinner />}
           {mode === "sign-in" ? "Sign in" : "Create account"}
-        </button>
+        </Button>
       </form>
     </div>
   );

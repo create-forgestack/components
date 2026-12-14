@@ -3,7 +3,7 @@ import registry from "@/registry.json";
 export type Group = "firebase" | "ui" | "sections";
 
 export const GROUPS: { id: Group; title: string; blurb: string }[] = [
-  { id: "firebase", title: "Firebase blocks", blurb: "Wired to Auth, Firestore and Storage through your @/lib/firebase. Pass your own handlers to use anything else." },
+  { id: "firebase", title: "Firebase blocks", blurb: "Run on your template's own hooks: useAuth, useDB, useStorage and useUser. Change a hook and the parts follow." },
   { id: "ui", title: "Primitives", blurb: "Small parts with the ForgeStack look. No Firebase, few dependencies." },
   { id: "sections", title: "Sections", blurb: "Whole areas of a page you'd otherwise build on day one." },
 ];

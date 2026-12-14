@@ -5,24 +5,17 @@ import { CommandBar } from "@/components/install";
 import { highlight } from "@/lib/highlight";
 import { SITE_URL, itemUrl, links } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Install", description: "Add ForgeStack parts to any Next.js project with the shadcn CLI." };
+export const metadata: Metadata = { title: "Install", description: "Add ForgeStack parts to an app made with create-forgestack, using the shadcn CLI." };
 
-const FIREBASE = `import { initializeApp } from "firebase/app";
-import { getAuth } from "firebase/auth";
-import { getFirestore } from "firebase/firestore";
-import { getStorage } from "firebase/storage";
-
-const app = initializeApp({
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
-  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
-  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
-});
-
-export const auth = getAuth(app);
-export const db = getFirestore(app);
-export const storage = getStorage(app);`;
+const USES = [
+  ["src/hooks/useAuth", "handleSignIn, handleSignUp, handleGoogleAuth, handleLogout"],
+  ["src/hooks/useDB", "addData and the Firestore db"],
+  ["src/hooks/useStorage", "uploadFile into Firebase Storage"],
+  ["src/hooks/useImageKit", "sendData for ImageKit uploads"],
+  ["src/hooks/useRealtimeDB", "subscribeToData for Realtime Database"],
+  ["src/context/usercontext", "useUser() and the users/<uid> profile"],
+  ["src/components/ui", "Button, Input, Label, Avatar, DropdownMenu"],
+];
 
 function Step({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
   return (
@@ -37,10 +30,10 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
 }
 
 export default async function Installation() {
-  const [registriesHtml, firebaseHtml] = await Promise.all([
-    highlight(JSON.stringify({ registries: { "@forgestack": `${SITE_URL}/r/{name}.json` } }, null, 2), "json"),
-    highlight(FIREBASE),
-  ]);
+  const registriesHtml = await highlight(
+    JSON.stringify({ registries: { "@forgestack": `${SITE_URL}/r/{name}.json` } }, null, 2),
+    "json",
+  );
   const code = "font-mono text-[13px] rounded bg-black/5 px-1.5 py-0.5 text-ink";
 
   return (
@@ -50,17 +43,19 @@ export default async function Installation() {
         <p className="font-mono text-xs uppercase tracking-[0.16em] text-[#a39b90]">Install</p>
         <h1 className="mt-3 text-4xl font-bold tracking-[-0.035em] sm:text-5xl">Add parts in one command</h1>
         <p className="mt-4 text-[17px] leading-relaxed text-[#6f6a63]">
-          The parts are a shadcn registry. The CLI copies the file into your project and installs what it needs. Nothing
-          to update later, nothing locked in a package.
+          The parts are made for apps created with create-forgestack. They don&apos;t bring their own copies of
+          Firebase setup, auth or UI: they call the hooks and components your template already has, so everything stays
+          in one place you can read and change.
         </p>
 
         <ol className="mt-14 grid gap-14">
-          <Step n={1} title="Have a components.json">
+          <Step n={1} title="Start from the template">
             <p>
-              Apps made with <a href={links.home} className="font-medium text-ink underline decoration-ember/50 underline-offset-4">create-forgestack</a> have
-              one already. In any other Next.js app with Tailwind, run:
+              Create the app with <a href={links.home} className="font-medium text-ink underline decoration-ember/50 underline-offset-4">create-forgestack</a>.
+              It sets up Next.js, Firebase, the hooks and <code className={code}>components.json</code>.
             </p>
-            <CommandBar command="npx shadcn@latest init" />
+            <CommandBar command="npx create-forgestack my-app" />
+            <p>Already have a ForgeStack app? Skip to step 2.</p>
           </Step>
 
           <Step n={2} title="Add a part">
@@ -83,19 +78,18 @@ export default async function Installation() {
             <CommandBar command="npx shadcn@latest add @forgestack/auth-card @forgestack/live-list" />
           </Step>
 
-          <Step n={4} title="Firebase parts read @/lib/firebase">
+          <Step n={4} title="What the parts use from your template">
+            <ul className="grid gap-2">
+              {USES.map(([file, what]) => (
+                <li key={file} className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <code className={code}>{file}</code>
+                  <span>{what}</span>
+                </li>
+              ))}
+            </ul>
             <p>
-              The Firebase blocks import <code className={code}>auth</code>, <code className={code}>db</code> and{" "}
-              <code className={code}>storage</code> from <code className={code}>@/lib/firebase</code>. ForgeStack apps have
-              this file. Elsewhere, add it:
-            </p>
-            <div className="overflow-hidden rounded-2xl bg-[#101010] text-white">
-              <div className="border-b border-white/10 px-5 py-2.5 font-mono text-xs text-white/55">lib/firebase.ts</div>
-              <div className="shiki-wrap" dangerouslySetInnerHTML={{ __html: firebaseHtml }} />
-            </div>
-            <p>
-              Firebase loads only when a part needs it. Every Firebase block also takes its own handlers, so you can point it
-              at an API route or use mocks in tests.
+              Change a hook and every part that uses it follows. Each Firebase part still takes its own handlers, for tests or
+              an API route.
             </p>
           </Step>
 

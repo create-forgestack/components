@@ -2,22 +2,24 @@
 
 import * as React from "react";
 import { Check } from "lucide-react";
+import { addData } from "@/hooks/useDB";
 import { cn } from "@/lib/utils";
 
 export type JoinFn = (email: string) => Promise<unknown>;
 
 /**
- * Default: saves to Firestore at `<collection>/<email>`, so signing up twice doesn't make two entries.
- * Allow `create` (not `update` or `read`) on that collection in your security rules.
+ * The ForgeStack way: the template's `addData` writes `<collection>/<email>`, so signing up twice
+ * doesn't make two entries. Allow `create` (not `update` or `read`) on that collection in your rules.
  */
 export function firestoreJoin(collectionName = "waitlist"): JoinFn {
-  return async (email) => {
-    const [{ doc, setDoc, serverTimestamp }, { db }] = await Promise.all([import("firebase/firestore"), import("@/lib/firebase")]);
-    await setDoc(doc(db, collectionName, email.toLowerCase()), {
-      email: email.toLowerCase(),
-      createdAt: serverTimestamp(),
+  return async (raw) => {
+    const email = raw.toLowerCase();
+    const res = await addData(`${collectionName}/${email}`, {
+      email,
       referrer: typeof document !== "undefined" ? document.referrer || null : null,
+      createdAt: new Date(),
     });
+    if (!res.success) throw res.error;
   };
 }
 

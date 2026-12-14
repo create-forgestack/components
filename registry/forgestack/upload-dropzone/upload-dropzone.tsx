@@ -2,24 +2,31 @@
 
 import * as React from "react";
 import { Check, Upload, X } from "lucide-react";
+// lib/firebase first: older templates set up Storage as soon as useStorage loads.
+import { storage } from "@/lib/firebase";
+import { uploadFile } from "@/hooks/useStorage";
+import useImageKit from "@/hooks/useImageKit";
 import { cn } from "@/lib/utils";
 
 export type UploadFn = (file: File, path: string, onProgress: (percent: number) => void) => Promise<string>;
 
-/** Default upload: Firebase Storage from `@/lib/firebase`, with progress. Resolves to the download URL. */
+type Result<T> = { success: boolean; data?: T | null; error?: unknown };
+// create-forgestack 2.3+ reports progress through a 4th argument; older templates ignore it.
+const upload4 = uploadFile as (
+  s: typeof storage,
+  path: string,
+  file: File,
+  onProgress?: (percent: number) => void,
+) => Promise<Result<string>>;
+
+/** The ForgeStack way: the template's `uploadFile` into Firebase Storage. Resolves to the download URL. */
 export const firebaseUpload: UploadFn = async (file, path, onProgress) => {
-  const [{ ref, uploadBytesResumable, getDownloadURL }, { storage }] = await Promise.all([
-    import("firebase/storage"),
-    import("@/lib/firebase"),
-  ]);
-  const task = uploadBytesResumable(ref(storage, path), file, { contentType: file.type });
-  await new Promise<void>((resolve, reject) => {
-    task.on("state_changed", (s) => onProgress((s.bytesTransferred / s.totalBytes) * 100), reject, () => resolve());
-  });
-  return getDownloadURL(task.snapshot.ref);
+  const res = await upload4(storage, path, file, onProgress);
+  if (!res.success || !res.data) throw res.error ?? new Error("Upload failed");
+  return res.data;
 };
 
-type Item = { id: string; file: File; progress: number; status: "uploading" | "done" | "error"; url?: string; error?: string };
+type Item = { id: string; file: File; progress: number | null; status: "uploading" | "done" | "error"; url?: string; error?: string };
 
 export interface UploadDropzoneProps {
   /** Same as the input's accept, like "image/*" or ".pdf,.csv". */
@@ -29,7 +36,9 @@ export interface UploadDropzoneProps {
   maxSizeMB?: number;
   /** Where each file goes in the bucket. Defaults to `uploads/<time>-<name>`. */
   path?: (file: File) => string;
-  /** Swap in your own upload, or a mock. Defaults to Firebase Storage. */
+  /** Where files go: Firebase Storage or ImageKit, both through the template's hooks. */
+  provider?: "firebase" | "imagekit";
+  /** Swap in your own upload, or a mock. Wins over `provider`. */
   upload?: UploadFn;
   onUploaded?: (url: string, file: File) => void;
   hint?: React.ReactNode;
@@ -47,11 +56,20 @@ export function UploadDropzone({
   multiple = true,
   maxSizeMB = 10,
   path = (f) => `uploads/${Date.now()}-${f.name.replace(/[^\w.-]+/g, "-")}`,
-  upload = firebaseUpload,
+  provider = "firebase",
+  upload: uploadProp,
   onUploaded,
   hint,
   className,
 }: UploadDropzoneProps) {
+  const { sendData } = useImageKit();
+  const imagekitUpload: UploadFn = async (file) => {
+    const res = (await sendData(file)) as Result<{ url?: string; data?: { url?: string } }>;
+    const url = res.data?.url ?? res.data?.data?.url;
+    if (!res.success || !url) throw res.error ?? new Error("Upload failed");
+    return url;
+  };
+  const upload = uploadProp ?? (provider === "imagekit" ? imagekitUpload : firebaseUpload);
   const [items, setItems] = React.useState<Item[]>([]);
   const [over, setOver] = React.useState(false);
   const input = React.useRef<HTMLInputElement>(null);
@@ -66,7 +84,7 @@ export function UploadDropzone({
         setItems((l) => [...l, { id, file, progress: 0, status: "error", error: `Over ${maxSizeMB} MB` }]);
         continue;
       }
-      setItems((l) => [...l, { id, file, progress: 0, status: "uploading" }]);
+      setItems((l) => [...l, { id, file, progress: null, status: "uploading" }]);
       upload(file, path(file), (p) => patch(id, { progress: p }))
         .then((url) => {
           patch(id, { status: "done", progress: 100, url });
@@ -140,7 +158,7 @@ export function UploadDropzone({
                       it.status === "error" ? "text-flame" : "text-muted-foreground",
                     )}
                   >
-                    {it.status === "error" ? it.error : it.status === "done" ? size(it.file.size) : `${Math.round(it.progress)}%`}
+                    {it.status === "error" ? it.error : it.status === "done" ? size(it.file.size) : it.progress === null ? "Uploading…" : `${Math.round(it.progress)}%`}
                   </span>
                 </div>
                 <div className="mt-2 h-1 overflow-hidden rounded-full bg-muted">
@@ -148,8 +166,9 @@ export function UploadDropzone({
                     className={cn(
                       "h-full rounded-full transition-[width] duration-300",
                       it.status === "error" ? "bg-flame" : "bg-linear-to-r from-flame via-ember to-gold",
+                      it.status === "uploading" && it.progress === null && "w-1/3 animate-pulse",
                     )}
-                    style={{ width: `${it.status === "error" ? 100 : it.progress}%` }}
+                    style={it.status === "uploading" && it.progress === null ? undefined : { width: `${it.status === "error" ? 100 : it.progress}%` }}
                   />
                 </div>
               </div>

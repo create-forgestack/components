@@ -62,9 +62,6 @@
       "type": "registry:ui",
       "title": "Copy button",
       "description": "Copies text with an icon that flips to a check. Has a fallback for blocked clipboards.",
-      "dependencies": [
-        "lucide-react"
-      ],
       "files": [
         {
           "path": "registry/forgestack/copy-button/copy-button.tsx",
@@ -92,9 +89,6 @@
       "type": "registry:ui",
       "title": "Code block",
       "description": "A dark code panel with file name, copy button, line numbers, marked lines and light highlighting. No dependencies.",
-      "dependencies": [
-        "lucide-react"
-      ],
       "files": [
         {
           "path": "registry/forgestack/code-block/code-block.tsx",
@@ -203,9 +197,6 @@
       "type": "registry:ui",
       "title": "Password input",
       "description": "Password field with show/hide and an optional four-step strength meter.",
-      "dependencies": [
-        "lucide-react"
-      ],
       "files": [
         {
           "path": "registry/forgestack/password-input/password-input.tsx",
@@ -286,11 +277,8 @@
       "name": "auth-card",
       "type": "registry:component",
       "title": "Auth card",
-      "description": "Sign in, sign up, Google and password reset on Firebase Auth, with plain-English errors.",
-      "dependencies": [
-        "lucide-react",
-        "firebase"
-      ],
+      "description": "Sign in, sign up, Google and password reset through the template's useAuth hooks, with plain-English errors. Saves the users/<uid> profile that UserProvider reads.",
+      "docs": "Built for create-forgestack apps. It uses the template's src/hooks, src/context/usercontext and src/lib/firebase, so start with: npx create-forgestack my-app",
       "files": [
         {
           "path": "registry/forgestack/auth-card/auth-card.tsx",
@@ -317,10 +305,8 @@
       "name": "auth-gate",
       "type": "registry:component",
       "title": "Auth gate",
-      "description": "Shows content only to signed-in users, plus a useAuthUser() hook.",
-      "dependencies": [
-        "firebase"
-      ],
+      "description": "Shows content only to signed-in users, from the template's useUser() context.",
+      "docs": "Built for create-forgestack apps. It uses the template's src/hooks, src/context/usercontext and src/lib/firebase, so start with: npx create-forgestack my-app",
       "files": [
         {
           "path": "registry/forgestack/auth-gate/auth-gate.tsx",
@@ -347,11 +333,8 @@
       "name": "upload-dropzone",
       "type": "registry:component",
       "title": "Upload dropzone",
-      "description": "Drag-and-drop uploads to Firebase Storage with per-file progress and size limits.",
-      "dependencies": [
-        "lucide-react",
-        "firebase"
-      ],
+      "description": "Drag-and-drop uploads through the template's useStorage (Firebase Storage) or useImageKit, with progress and size limits.",
+      "docs": "Built for create-forgestack apps. It uses the template's src/hooks, src/context/usercontext and src/lib/firebase, so start with: npx create-forgestack my-app",
       "files": [
         {
           "path": "registry/forgestack/upload-dropzone/upload-dropzone.tsx",
@@ -378,11 +361,8 @@
       "name": "waitlist-form",
       "type": "registry:component",
       "title": "Waitlist form",
-      "description": "Email sign-up that saves to Firestore once per address. Swap in any handler.",
-      "dependencies": [
-        "lucide-react",
-        "firebase"
-      ],
+      "description": "Email sign-up saved once per address with the template's addData.",
+      "docs": "Built for create-forgestack apps. It uses the template's src/hooks, src/context/usercontext and src/lib/firebase, so start with: npx create-forgestack my-app",
       "files": [
         {
           "path": "registry/forgestack/waitlist-form/waitlist-form.tsx",
@@ -409,10 +389,8 @@
       "name": "live-list",
       "type": "registry:component",
       "title": "Live list",
-      "description": "A list that stays in sync with a Firestore collection, with loading, empty and error states.",
-      "dependencies": [
-        "firebase"
-      ],
+      "description": "A list kept live from Firestore (the template's db) or Realtime Database (subscribeToData), with loading, empty and error states.",
+      "docs": "Built for create-forgestack apps. It uses the template's src/hooks, src/context/usercontext and src/lib/firebase, so start with: npx create-forgestack my-app",
       "files": [
         {
           "path": "registry/forgestack/live-list/live-list.tsx",
@@ -439,11 +417,8 @@
       "name": "user-menu",
       "type": "registry:component",
       "title": "User menu",
-      "description": "Avatar button with an account menu and sign out. Falls back to initials.",
-      "dependencies": [
-        "lucide-react",
-        "firebase"
-      ],
+      "description": "The signed-in user from useUser(), in the template's dropdown and avatar, signing out with handleLogout.",
+      "docs": "Built for create-forgestack apps. It uses the template's src/hooks, src/context/usercontext and src/lib/firebase, so start with: npx create-forgestack my-app",
       "files": [
         {
           "path": "registry/forgestack/user-menu/user-menu.tsx",
@@ -471,9 +446,6 @@
       "type": "registry:component",
       "title": "Pricing table",
       "description": "Plans with a monthly/yearly switch and a highlighted plan.",
-      "dependencies": [
-        "lucide-react"
-      ],
       "files": [
         {
           "path": "registry/forgestack/pricing-table/pricing-table.tsx",
@@ -501,9 +473,6 @@
       "type": "registry:component",
       "title": "Dashboard shell",
       "description": "App layout with sidebar, slide-in menu on phones and a sticky top bar.",
-      "dependencies": [
-        "lucide-react"
-      ],
       "files": [
         {
           "path": "registry/forgestack/dashboard-shell/dashboard-shell.tsx",

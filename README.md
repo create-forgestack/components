@@ -1,6 +1,12 @@
 # ForgeStack parts
 
-Copy-and-paste components for [ForgeStack](https://github.com/tmonga2208/create-forgestack) apps (Next.js 16, Firebase, Tailwind 4), served as a [shadcn registry](https://ui.shadcn.com/docs/registry). This repo is both the registry and the preview site.
+Components for apps made with [create-forgestack](https://github.com/tmonga2208/create-forgestack) (Next.js 16, Firebase, Tailwind 4), served as a [shadcn registry](https://ui.shadcn.com/docs/registry). This repo is both the registry and the preview site.
+
+Start with the template:
+
+```bash
+npx create-forgestack my-app
+```
 
 ## Use a part
 
@@ -16,7 +22,18 @@ Or add the registry once to `components.json`:
 
 and run `npx shadcn@latest add @forgestack/auth-card`.
 
-Firebase parts import `auth`, `db` and `storage` from `@/lib/firebase` (every ForgeStack app has it) and load Firebase only when used. Each one also takes its own handlers, so previews and tests never touch Firebase.
+The parts don't ship their own Firebase setup, auth or UI. They import what the template already has:
+
+| Template file | Used by |
+| --- | --- |
+| `src/hooks/useAuth` | auth-card, user-menu |
+| `src/hooks/useDB` | auth-card, waitlist-form, live-list |
+| `src/hooks/useStorage`, `src/hooks/useImageKit` | upload-dropzone |
+| `src/hooks/useRealtimeDB` | live-list |
+| `src/context/usercontext` | auth-card, auth-gate, user-menu |
+| `src/components/ui` | auth-card, user-menu |
+
+Each Firebase part still takes its own handlers, for tests or an API route. The preview site runs copies of those template files (see `hooks/README.md`).
 
 ## The parts
 

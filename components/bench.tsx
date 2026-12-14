@@ -20,6 +20,15 @@ export function Bench({
   const [dark, setDark] = React.useState(false);
   const [run, setRun] = React.useState(0);
 
+  // Menus open in a portal on <body>; this lets them pick up the dark preview colors.
+  React.useEffect(() => {
+    if (!dark || tab !== "preview") return;
+    document.body.dataset.previewDark = "";
+    return () => {
+      delete document.body.dataset.previewDark;
+    };
+  }, [dark, tab]);
+
   const tabBtn = (t: "preview" | "code", label: string) => (
     <button
       role="tab"

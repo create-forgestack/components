@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { links } from "@/lib/site";
 
@@ -7,7 +6,7 @@ export function Header() {
     <header className="sticky top-0 z-50 border-b border-line bg-paper/85 backdrop-blur-md">
       <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-5 sm:px-8">
         <Link href="/" className="flex shrink-0 items-center gap-2 text-[17px] font-bold tracking-tight">
-          <Image src="/logo.png" alt="" width={28} height={28} priority />
+          <Mark />
           ForgeStack
           <span className="rounded-md border border-line bg-white px-1.5 py-0.5 font-mono text-[11px] font-medium text-[#6f6a63]">
             parts
@@ -50,5 +49,21 @@ export function Footer() {
         </p>
       </div>
     </footer>
+  );
+}
+
+function Mark() {
+  return (
+    <svg viewBox="0 0 28 28" className="size-7" aria-hidden>
+      <defs>
+        <linearGradient id="fs-mark" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#e5091b" />
+          <stop offset="0.5" stopColor="#ff5a00" />
+          <stop offset="1" stopColor="#f5b400" />
+        </linearGradient>
+      </defs>
+      <rect width="28" height="28" rx="7" fill="url(#fs-mark)" />
+      <path d="M9 7.5h10.5v3.2h-6.8v2.6h5.9v3.1h-5.9v4.1H9z" fill="#fff" />
+    </svg>
   );
 }

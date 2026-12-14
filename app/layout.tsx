@@ -11,7 +11,6 @@ export const metadata: Metadata = {
   title: { default: "ForgeStack parts: components for Next.js + Firebase", template: "%s · ForgeStack parts" },
   description:
     "Copy-and-paste components for ForgeStack apps: Firebase sign-in, uploads, live lists, waitlists, dashboards and more. Install with the shadcn CLI.",
-  icons: { icon: "/logo.png" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

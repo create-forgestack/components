@@ -76,7 +76,7 @@ export function Install({ name, url, deps, target }: { name: string; url: string
           {deps.length > 0 && (
             <li>
               2. Install{" "}
-              <code className="rounded bg-black/5 px-1.5 py-0.5 font-mono text-[12.5px]">npm i {deps.join(" ")}</code> (ForgeStack apps already have these).
+              <code className="rounded bg-black/5 px-1.5 py-0.5 font-mono text-[12.5px]">npm i {deps.join(" ")}</code> (only if your app doesn&apos;t have them yet).
             </li>
           )}
           <li>
@@ -91,7 +91,7 @@ export function Install({ name, url, deps, target }: { name: string; url: string
           <CommandBar command={command} />
           <p className="mt-2.5 text-[13px] text-[#6f6a63]">
             {mode === "url"
-              ? "Works in any project with a components.json. ForgeStack apps have one already."
+              ? "Run it inside an app made with create-forgestack. No app yet? Run npx create-forgestack my-app first."
               : "Short names work once @forgestack is in your components.json. See Install for the two lines."}
           </p>
         </>

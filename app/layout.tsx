@@ -9,7 +9,7 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "ForgeStack parts: components for Next.js + Firebase", template: "%s · ForgeStack parts" },
+  title: { default: "ForgeStack parts: components for create-forgestack apps", template: "%s · ForgeStack parts" },
   description:
     "Copy-and-paste components for ForgeStack apps: Firebase sign-in, uploads, live lists, waitlists, dashboards and more. Install with the shadcn CLI.",
 };

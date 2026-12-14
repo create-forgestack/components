@@ -116,6 +116,6 @@ body {
 /* Same as the create-forgestack template, so parts and their menus get the theme's border color. */
 @layer base {
   * {
-    border-color: var(--color-border);
+    border-color: var(--border);
   }
 }

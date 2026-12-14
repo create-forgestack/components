@@ -7,6 +7,9 @@ import { itemUrl, links } from "@/lib/site";
 
 const wrap = "mx-auto w-full max-w-7xl px-5 sm:px-8";
 
+// Wider cards in the primitives drawer, so its ten parts fill whole rows.
+const WIDE = new Set(["code-block", "terminal"]);
+
 function Words({ text, start = 0 }: { text: string; start?: number }) {
   return text.split(" ").map((w, i) => (
     <span key={i} className="rise mr-[0.22em]" style={{ animationDelay: `${start + i * 100}ms` }}>
@@ -86,11 +89,11 @@ export default function Home() {
                   </div>
                   <p className="max-w-md text-[15px] leading-relaxed text-[#6f6a63]">{g.blurb}</p>
                 </div>
-                <div className={`mt-10 grid gap-4 sm:grid-cols-2 ${g.id === "sections" ? "" : "lg:grid-cols-3"}`}>
+                <div className={`mt-10 grid gap-4 sm:grid-cols-2 ${g.id === "sections" ? "" : "lg:grid-flow-dense lg:grid-cols-3"}`}>
                   {parts.map((p) => (
                     <article
                       key={p.name}
-                      className="group relative flex flex-col overflow-hidden rounded-3xl border border-line bg-white transition hover:-translate-y-0.5 hover:shadow-[0_30px_60px_-36px_rgb(20_10_0/0.45)]"
+                      className={`group relative flex ${WIDE.has(p.name) ? "lg:col-span-2" : ""} flex-col overflow-hidden rounded-3xl border border-line bg-white transition hover:-translate-y-0.5 hover:shadow-[0_30px_60px_-36px_rgb(20_10_0/0.45)]`}
                     >
                       <div className="relative h-64 overflow-hidden border-b border-line bg-background">
                         <div
@@ -102,7 +105,7 @@ export default function Home() {
                             backgroundSize: "24px 24px",
                           }}
                         />
-                        <div className="relative h-full p-4">
+                        <div className="relative h-full px-4 pb-4 pt-10">
                           <Thumb name={p.name} />
                         </div>
                         <span className="absolute left-3 top-3 rounded-md border border-line bg-white/90 px-1.5 py-0.5 font-mono text-[10.5px] text-[#8a837a] backdrop-blur">

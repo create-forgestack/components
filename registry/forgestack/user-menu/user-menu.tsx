@@ -24,6 +24,9 @@ export interface UserMenuProps {
   onSignOut?: () => Promise<unknown> | void;
   /** Show the name next to the avatar on wider screens. */
   showName?: boolean;
+  /** Control the menu yourself. Leave out to let the button open and close it. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   className?: string;
 }
 
@@ -52,8 +55,24 @@ async function firebaseSignOut() {
   await signOut(auth);
 }
 
-export function UserMenu({ user, items = [], onSignOut = firebaseSignOut, showName = true, className }: UserMenuProps) {
-  const [open, setOpen] = React.useState(false);
+export function UserMenu({
+  user,
+  items = [],
+  onSignOut = firebaseSignOut,
+  showName = true,
+  open: openProp,
+  onOpenChange,
+  className,
+}: UserMenuProps) {
+  const [inner, setInner] = React.useState(false);
+  const open = openProp ?? inner;
+  const setOpen = React.useCallback(
+    (next: boolean) => {
+      onOpenChange?.(next);
+      if (openProp === undefined) setInner(next);
+    },
+    [openProp, onOpenChange],
+  );
   const [busy, setBusy] = React.useState(false);
   const root = React.useRef<HTMLDivElement>(null);
   const menuId = React.useId();
@@ -69,7 +88,7 @@ export function UserMenu({ user, items = [], onSignOut = firebaseSignOut, showNa
       document.removeEventListener("pointerdown", onDown);
       document.removeEventListener("keydown", onKey);
     };
-  }, [open]);
+  }, [open, setOpen]);
 
   function onMenuKey(e: React.KeyboardEvent) {
     if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
@@ -89,7 +108,7 @@ export function UserMenu({ user, items = [], onSignOut = firebaseSignOut, showNa
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={menuId}
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => setOpen(!open)}
         className="flex items-center gap-2 rounded-full border border-border bg-background p-1 pr-2 text-sm transition hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember"
       >
         <Avatar user={user} className="size-7" />

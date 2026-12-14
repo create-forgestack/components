@@ -5,6 +5,7 @@ import { StatusPill } from "@/registry/forgestack/status-pill/status-pill";
 import { StatCard } from "@/registry/forgestack/stat-card/stat-card";
 import { KeyCombo } from "@/registry/forgestack/keycap/keycap";
 import { WaitlistForm } from "@/registry/forgestack/waitlist-form/waitlist-form";
+import { UserMenu } from "@/registry/forgestack/user-menu/user-menu";
 
 /** Real parts laid out on the bench for the hero. */
 export function Showcase() {
@@ -47,25 +48,42 @@ export function Showcase() {
 const SCALE: Record<string, string> = {
   "dashboard-shell": "scale-[0.42] w-[238%]",
   "pricing-table": "scale-[0.5] w-[200%]",
-  "auth-card": "scale-[0.62]",
+  "auth-card": "scale-[0.7] w-[143%]",
   "stat-card": "scale-[0.62] w-[160%]",
   "code-block": "scale-[0.72] w-[139%]",
   terminal: "scale-[0.72] w-[139%]",
   "upload-dropzone": "scale-[0.8] w-[125%]",
-  "live-list": "scale-[0.8] w-[125%]",
-  "user-menu": "scale-[0.8] w-[125%]",
-  "auth-gate": "scale-[0.8] w-[125%]",
-  "empty-state": "scale-[0.75] w-[133%]",
+  "live-list": "scale-[0.75] w-[133%]",
+  "auth-gate": "scale-[0.75] w-[133%]",
+  "empty-state": "scale-[0.72] w-[139%]",
   "waitlist-form": "scale-[0.8] w-[125%]",
   keycap: "scale-[0.8] w-[125%]",
   "grid-paper": "scale-[0.8] w-[125%]",
 };
 
+/** Tall parts show their top, like a page above the fold. */
+const TOP = new Set(["auth-card", "pricing-table", "dashboard-shell", "code-block"]);
+
 /** A small, non-interactive render of a part for the catalog cards. */
 export function Thumb({ name }: { name: string }) {
+  if (name === "user-menu")
+    return (
+      <div inert className="pointer-events-none flex h-full justify-center pt-4">
+        <UserMenu
+          open
+          user={{ displayName: "Ada Lovelace", email: "ada@forgestack.dev" }}
+          items={[{ label: "Profile" }, { label: "Billing" }]}
+          onSignOut={() => {}}
+        />
+      </div>
+    );
+  const top = TOP.has(name);
   return (
-    <div inert className="pointer-events-none flex h-full items-center justify-center overflow-hidden">
-      <div className={`flex shrink-0 origin-center justify-center ${SCALE[name] ?? "w-full"}`}>
+    <div
+      inert
+      className={`pointer-events-none flex h-full justify-center overflow-hidden ${top ? "items-start pt-6" : "items-center"}`}
+    >
+      <div className={`flex shrink-0 justify-center ${top ? "origin-top" : "origin-center"} ${SCALE[name] ?? "w-full"}`}>
         <Demo name={name} />
       </div>
     </div>

@@ -11,13 +11,13 @@ npx create-forgestack my-app
 ## Use a part
 
 ```bash
-npx shadcn@latest add https://<site>/r/auth-card.json
+npx shadcn@latest add https://forgestack-components.vercel.app/r/auth-card.json
 ```
 
 Or add the registry once to `components.json`:
 
 ```json
-{ "registries": { "@forgestack": "https://<site>/r/{name}.json" } }
+{ "registries": { "@forgestack": "https://forgestack-components.vercel.app/r/{name}.json" } }
 ```
 
 and run `npx shadcn@latest add @forgestack/auth-card`.

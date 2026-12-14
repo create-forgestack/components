@@ -28,10 +28,10 @@ The parts don't ship their own Firebase setup, auth or UI. They import what the 
 | --- | --- |
 | `src/hooks/useAuth` | auth-card, user-menu |
 | `src/hooks/useDB` | auth-card, waitlist-form, live-list |
-| `src/hooks/useStorage`, `src/hooks/useImageKit` | upload-dropzone |
-| `src/hooks/useRealtimeDB` | live-list |
-| `src/context/usercontext` | auth-card, auth-gate, user-menu |
-| `src/components/ui` | auth-card, user-menu |
+| `src/hooks/useStorage`, `src/hooks/useImageKit` | upload-dropzone, profile-card |
+| `src/hooks/useRealtimeDB` | live-list, presence-avatars |
+| `src/context/usercontext` | auth-card, auth-gate, user-menu, comments, profile-card, poll-card, notification-bell, presence-avatars, reaction-bar, review-card |
+| `src/components/ui` | auth-card, user-menu, comments, profile-card, notification-bell, review-card |
 
 Each Firebase part still takes its own handlers, for tests or an API route. The preview site runs copies of those template files (see `hooks/README.md`).
 
@@ -39,7 +39,7 @@ Each Firebase part still takes its own handlers, for tests or an API route. The 
 
 | Group | Parts |
 | --- | --- |
-| Firebase blocks | auth-card, auth-gate, upload-dropzone, waitlist-form, live-list, user-menu |
+| Firebase blocks | auth-card, auth-gate, upload-dropzone, waitlist-form, live-list, user-menu, comments, profile-card, poll-card, notification-bell, presence-avatars, reaction-bar, activity-feed, review-card |
 | Primitives | fire-button, keycap, copy-button, code-block, terminal, status-pill, stat-card, password-input, empty-state, grid-paper |
 | Sections | pricing-table, dashboard-shell |
 

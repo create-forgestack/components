@@ -22,6 +22,14 @@ const DEMOS: Record<string, () => React.ReactNode> = {
   "user-menu": B.UserMenuDemo,
   "pricing-table": B.PricingTableDemo,
   "dashboard-shell": B.DashboardShellDemo,
+  comments: B.CommentsDemo,
+  "profile-card": B.ProfileCardDemo,
+  "poll-card": B.PollCardDemo,
+  "notification-bell": B.NotificationBellDemo,
+  "presence-avatars": B.PresenceAvatarsDemo,
+  "reaction-bar": B.ReactionBarDemo,
+  "activity-feed": B.ActivityFeedDemo,
+  "review-card": B.ReviewCardDemo,
 };
 
 export function Demo({ name }: { name: string }) {

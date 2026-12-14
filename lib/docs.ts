@@ -119,6 +119,128 @@ export function Account() {
       ["showName", "boolean", "true", "Name next to the avatar on wider screens."],
     ],
   },
+  comments: {
+    usage: `<Comments
+  path={\`posts/\${postId}/comments\`}
+  placeholder="Join the conversation…"
+/>`,
+    props: [
+      ["path", "string", '"comments"', "Firestore collection the comments live in."],
+      ["subscribe", "SubscribeFn<Comment>", "onSnapshot on path", "Any live source, or a mock in a test. Wins over path."],
+      ["onSend", "(text) => void", "addData into path", "Send through your own API or queue instead."],
+      ["user", "{ uid, displayName, photoURL }", "useUser()", "Show a specific person, or null for signed out."],
+      ["title / placeholder / empty", "ReactNode / string / ReactNode", "-", "Header, input hint and empty state."],
+    ],
+    notes: [
+      "Each comment writes uid, author, photoURL, text and createdAt with addData, so the template's rules can check ownership.",
+      "Allow read and create on your comments path in firestore.rules; a live list needs read.",
+    ],
+  },
+  "profile-card": {
+    usage: `<ProfileCard
+  onSaved={(patch) => toast.success("Profile updated")}
+  uploadPath={(uid, file) => \`users/\${uid}/avatar/\${file.name}\`}
+/>`,
+    props: [
+      ["user", "PartUser | null", "useUser()", "Show someone specific, or null for signed out."],
+      ["onSave", "(patch) => void", "updateProfile + users/<uid>", "Save through your own API instead."],
+      ["upload", "(file) => Promise<string>", "uploadFile into Storage", "Bring your own image host."],
+      ["uploadPath", "(uid, file) => string", "users/<uid>/avatar-<time>-<name>", "Where the avatar goes in the bucket."],
+      ["onSaved", "(patch) => void", "-", "Runs after a successful save."],
+    ],
+    notes: [
+      "The default save calls updateProfile on Firebase Auth and merges the same values into users/<uid>, so useUser() stays in step.",
+      "The default upload uses useStorage; update storage.rules to allow writes to the path you choose.",
+    ],
+  },
+  "poll-card": {
+    usage: `<PollCard
+  path="polls/welcome"
+  user={user}
+/>`,
+    props: [
+      ["path", "string", '"polls/welcome"', "One Firestore doc holding the question, options and votes."],
+      ["poll", "PollState", "-", "A static poll for previews or tests. Wins over subscribe."],
+      ["subscribe", "SubscribeFn<PollState>", "onSnapshot on path", "Another live source."],
+      ["onVote", "(optionId) => void", "updateDoc votes.<uid>", "Record a vote through your own API."],
+      ["user", "PartUser | null", "useUser()", "Needed to know who voted."],
+    ],
+    notes: [
+      "Votes live at votes.<uid>, so one person gets one vote and can change it by tapping another option.",
+      "Allow read, create and update on the poll doc; update is what lets people change their vote.",
+    ],
+  },
+  "notification-bell": {
+    usage: `<NotificationBell
+  path={(uid) => \`users/\${uid}/notifications\`}
+/>`,
+    props: [
+      ["user", "PartUser | null", "useUser()", "Whose notifications to show."],
+      ["path", "(uid) => string", "users/<uid>/notifications", "Collection holding the notices."],
+      ["subscribe", "SubscribeFn<Notice>", "onSnapshot on path", "A mock or another live source."],
+      ["onRead / onReadAll", "(id | ids) => void", "updateDoc read: true", "Mark-as-read through your own API."],
+      ["label", "string", '"Notifications"', "Accessible label and dropdown title."],
+    ],
+    notes: [
+      "Each notice needs title, read and createdAt; kind can be info, success, warning or fire to pick an icon and colour.",
+      "Allow read and update on the user's notifications subcollection in firestore.rules.",
+    ],
+  },
+  "presence-avatars": {
+    usage: `<PresenceAvatars path="presence" max={5} />
+// Publish yourself for 30 seconds of activity with publishPresence(user, "presence").`,
+    props: [
+      ["path", "string", '"presence"', "Realtime Database node of uid -> status."],
+      ["subscribe", "SubscribeFn<...>", "subscribeToData on path", "A mock or another source; also disables the heartbeat."],
+      ["heartbeat", "boolean", "true (false with subscribe)", "Write this user's online state and clear it on disconnect."],
+      ["max", "number", "5", "Avatars before the +N counter."],
+      ["user / label", "PartUser / string", "useUser() / online now", "Who to publish, and the caption."],
+    ],
+    notes: [
+      "publishPresence uses onDisconnect, so a closed tab flips the user offline even if the cleanup never runs.",
+      "Allow read and write on the presence node in database.rules.json, and give it an indexOn for lastSeen if you sort by it.",
+    ],
+  },
+  "reaction-bar": {
+    usage: `<ReactionBar
+  path="posts/welcome"
+  reactions={[{ id: "fire", emoji: "🔥", label: "Fire" }]}
+/>`,
+    props: [
+      ["path", "string", '"reactions/welcome"', "One doc holding reactions.<uid>."],
+      ["reactions", "Reaction[]", "like, love, fire, party", "Which emoji to offer."],
+      ["value / subscribe", "ReactionState / SubscribeFn", "onSnapshot on path", "A static value or another live source."],
+      ["onReact", "(id) => void", "updateDoc", "Record or remove the reaction yourself."],
+      ["user", "PartUser | null", "useUser()", "Needed to know which reaction is yours."],
+    ],
+    notes: ["Tapping your current reaction removes it with deleteField(), so counts never double up."],
+  },
+  "activity-feed": {
+    usage: `<ActivityFeed
+  path="activity"
+  empty={<p>Nothing yet.</p>}
+/>`,
+    props: [
+      ["path", "string", '"activity"', "Firestore collection of activity docs."],
+      ["subscribe", "SubscribeFn<Activity>", "onSnapshot on path", "A mock or another live source."],
+      ["title / empty", "ReactNode", '"Recent activity" / message', "Header and empty state."],
+    ],
+    notes: ["Each item needs actor, action and createdAt; kind picks the icon and colour: create, update, delete, comment, join or fire."],
+  },
+  "review-card": {
+    usage: `<ReviewCard
+  path="reviews"
+  onSubmit={(rating, text) => saveReview(rating, text)}
+/>`,
+    props: [
+      ["path", "string", '"reviews"', "Firestore collection of reviews."],
+      ["subscribe", "SubscribeFn<Review>", "onSnapshot on path", "A mock or another live source."],
+      ["onSubmit", "(rating, text) => void", "addData into path", "Save through your own API or moderation queue."],
+      ["user", "PartUser | null", "useUser()", "Needed to label the review."],
+      ["title", "ReactNode", '"Reviews"', "Header text."],
+    ],
+    notes: ["The average and distribution update from the live list; a review needs rating, text, author and createdAt."],
+  },
   "pricing-table": {
     usage: `<PricingTable
   currency="₹"

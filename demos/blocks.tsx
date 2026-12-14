@@ -14,6 +14,14 @@ import { DashboardShell } from "@/registry/forgestack/dashboard-shell/dashboard-
 import { StatusPill } from "@/registry/forgestack/status-pill/status-pill";
 import { StatCard } from "@/registry/forgestack/stat-card/stat-card";
 import { FireButton } from "@/registry/forgestack/fire-button/fire-button";
+import { Comments, type Comment } from "@/registry/forgestack/comments/comments";
+import { ProfileCard } from "@/registry/forgestack/profile-card/profile-card";
+import { PollCard, type PollState } from "@/registry/forgestack/poll-card/poll-card";
+import { NotificationBell, type Notice } from "@/registry/forgestack/notification-bell/notification-bell";
+import { PresenceAvatars, type PresenceUser } from "@/registry/forgestack/presence-avatars/presence-avatars";
+import { ReactionBar, type ReactionState } from "@/registry/forgestack/reaction-bar/reaction-bar";
+import { ActivityFeed, type Activity } from "@/registry/forgestack/activity-feed/activity-feed";
+import { ReviewCard, type Review } from "@/registry/forgestack/review-card/review-card";
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const fail = (code: string) => Object.assign(new Error(code), { code });
@@ -251,6 +259,144 @@ export function DashboardShellDemo() {
         </div>
       </DashboardShell>
     </div>
+  );
+}
+
+/* Tiny in-memory feeds, so the previews update without a Firebase project. */
+function fakeList<T>(initial: T[]) {
+  let data = initial;
+  const listeners = new Set<(d: T[]) => void>();
+  return {
+    subscribe: (onData: (d: T[]) => void) => {
+      listeners.add(onData);
+      onData(data);
+      return () => { listeners.delete(onData); };
+    },
+    get: () => data,
+    set: (next: T[]) => { data = next; listeners.forEach((l) => l(data)); },
+  };
+}
+
+function fakeValue<T>(initial: T | null) {
+  let data = initial;
+  const listeners = new Set<(d: T | null) => void>();
+  return {
+    subscribe: (onData: (d: T | null) => void) => {
+      listeners.add(onData);
+      onData(data);
+      return () => { listeners.delete(onData); };
+    },
+    get: () => data,
+    set: (next: T | null) => { data = next; listeners.forEach((l) => l(data)); },
+  };
+}
+
+const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000);
+
+export function CommentsDemo() {
+  const feed = React.useMemo(() => fakeList<Comment>([
+    { id: "1", uid: "p", author: "Priya S.", text: "This is exactly what I needed for my side project.", createdAt: ago(18) },
+    { id: "2", uid: "m", author: "Marco R.", text: "The live updates are a nice touch 🔥", createdAt: ago(4) },
+  ]), []);
+  return (
+    <Comments
+      user={DEMO_USER}
+      subscribe={feed.subscribe}
+      onSend={(text) => feed.set([...feed.get(), { id: String(Date.now()), uid: "demo", author: "Ada Lovelace", text, createdAt: new Date() }])}
+    />
+  );
+}
+
+export function ProfileCardDemo() {
+  const [name, setName] = React.useState("Ada Lovelace");
+  return (
+    <ProfileCard
+      user={{ ...DEMO_USER, displayName: name }}
+      onSave={async ({ displayName }) => { await wait(600); setName(displayName); }}
+      upload={async () => { await wait(500); return ""; }}
+    />
+  );
+}
+
+export function PollCardDemo() {
+  const [poll, setPoll] = React.useState<PollState>({
+    question: "What should we build next?",
+    options: [{ id: "a", label: "More Firebase blocks" }, { id: "b", label: "Better docs" }, { id: "c", label: "A mobile app" }],
+    votes: { p: "a", m: "b", k: "a", demo: "b" },
+  });
+  return <PollCard user={DEMO_USER} poll={poll} onVote={(id) => setPoll({ ...poll, votes: { ...poll.votes, demo: id } })} />;
+}
+
+export function NotificationBellDemo() {
+  const feed = React.useMemo(() => fakeList<Notice>([
+    { id: "1", title: "Deploy finished", body: "main is live in production", kind: "success", read: false, createdAt: ago(2) },
+    { id: "2", title: "New sign-up", body: "kai@example.com joined", kind: "info", read: false, createdAt: ago(35) },
+    { id: "3", title: "Storage is at 62%", body: "6.2 GB of 10 GB", kind: "warning", read: true, createdAt: ago(240) },
+  ]), []);
+  return (
+    <div className="flex h-72 w-full max-w-md items-start justify-end rounded-2xl border border-border bg-background p-3">
+      <NotificationBell
+        user={DEMO_USER}
+        subscribe={feed.subscribe}
+        onRead={(id) => feed.set(feed.get().map((n) => (n.id === id ? { ...n, read: true } : n)))}
+        onReadAll={() => feed.set(feed.get().map((n) => ({ ...n, read: true })))}
+      />
+    </div>
+  );
+}
+
+export function PresenceAvatarsDemo() {
+  const feed = React.useMemo(() => fakeValue<Record<string, PresenceUser>>({
+    p: { uid: "p", displayName: "Priya S.", online: true },
+    m: { uid: "m", displayName: "Marco R.", online: true },
+    k: { uid: "k", displayName: "Kai T.", online: true },
+    a: { uid: "a", displayName: "Aiko", online: true },
+    d: { uid: "d", displayName: "Dev", online: true },
+    z: { uid: "z", displayName: "Zoe", online: false },
+  }), []);
+  return <PresenceAvatars user={DEMO_USER} subscribe={feed.subscribe} max={4} />;
+}
+
+export function ReactionBarDemo() {
+  const [value, setValue] = React.useState<ReactionState>({ reactions: { p: "fire", m: "love", k: "fire", a: "like" } });
+  return (
+    <ReactionBar
+      user={DEMO_USER}
+      value={value}
+      onReact={(id) => {
+        const votes = { ...value.reactions };
+        if (votes.demo === id) delete votes.demo;
+        else votes.demo = id;
+        setValue({ reactions: votes });
+      }}
+    />
+  );
+}
+
+export function ActivityFeedDemo() {
+  const feed = React.useMemo(() => fakeList<Activity>([
+    { id: "1", actor: "Priya", action: "deployed", target: "main", kind: "fire", createdAt: ago(2) },
+    { id: "2", actor: "Marco", action: "commented on", target: "Roadmap", kind: "comment", createdAt: ago(14) },
+    { id: "3", actor: "Kai", action: "joined the team", kind: "join", createdAt: ago(90) },
+    { id: "4", actor: "Aiko", action: "updated", target: "Pricing", kind: "update", createdAt: ago(320) },
+  ]), []);
+  return <ActivityFeed subscribe={feed.subscribe} />;
+}
+
+export function ReviewCardDemo() {
+  const feed = React.useMemo(() => fakeList<Review>([
+    { id: "1", uid: "p", author: "Priya S.", rating: 5, text: "Shipped our MVP in a weekend.", createdAt: ago(30) },
+    { id: "2", uid: "m", author: "Marco R.", rating: 4, text: "Great starter, rules need a read-through.", createdAt: ago(150) },
+  ]), []);
+  return (
+    <ReviewCard
+      user={DEMO_USER}
+      subscribe={feed.subscribe}
+      onSubmit={(rating, text) => feed.set([
+        { id: String(Date.now()), uid: "demo", author: "Ada Lovelace", rating, text, createdAt: new Date() },
+        ...feed.get(),
+      ])}
+    />
   );
 }
 

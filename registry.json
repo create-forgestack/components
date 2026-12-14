@@ -442,6 +442,230 @@
       ]
     },
     {
+      "name": "comments",
+      "type": "registry:component",
+      "title": "Comments",
+      "description": "A live comment thread with avatars, names, relative times and a composer. Writes through addData and listens to Firestore.",
+      "docs": "Built for create-forgestack apps. It uses the template's src/hooks, src/context/usercontext and src/lib/firebase, so start with: npx create-forgestack my-app",
+      "files": [
+        {
+          "path": "registry/forgestack/comments/comments.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "flame": "#e5091b",
+          "ember": "#ff5a00",
+          "gold": "#f5b400"
+        },
+        "dark": {
+          "flame": "#e5091b",
+          "ember": "#ff5a00",
+          "gold": "#f5b400"
+        }
+      },
+      "categories": [
+        "firebase"
+      ]
+    },
+    {
+      "name": "profile-card",
+      "type": "registry:component",
+      "title": "Profile card",
+      "description": "Avatar with upload and an editable display name, kept in step between Firebase Auth and users/<uid>.",
+      "docs": "Built for create-forgestack apps. It uses the template's src/hooks, src/context/usercontext and src/lib/firebase, so start with: npx create-forgestack my-app",
+      "files": [
+        {
+          "path": "registry/forgestack/profile-card/profile-card.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "flame": "#e5091b",
+          "ember": "#ff5a00",
+          "gold": "#f5b400"
+        },
+        "dark": {
+          "flame": "#e5091b",
+          "ember": "#ff5a00",
+          "gold": "#f5b400"
+        }
+      },
+      "categories": [
+        "firebase"
+      ]
+    },
+    {
+      "name": "poll-card",
+      "type": "registry:component",
+      "title": "Poll card",
+      "description": "A poll with live result bars, one vote per user and a changeable vote, stored as votes.<uid> in a Firestore doc.",
+      "docs": "Built for create-forgestack apps. It uses the template's src/hooks, src/context/usercontext and src/lib/firebase, so start with: npx create-forgestack my-app",
+      "files": [
+        {
+          "path": "registry/forgestack/poll-card/poll-card.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "flame": "#e5091b",
+          "ember": "#ff5a00",
+          "gold": "#f5b400"
+        },
+        "dark": {
+          "flame": "#e5091b",
+          "ember": "#ff5a00",
+          "gold": "#f5b400"
+        }
+      },
+      "categories": [
+        "firebase"
+      ]
+    },
+    {
+      "name": "notification-bell",
+      "type": "registry:component",
+      "title": "Notification bell",
+      "description": "A bell with an unread count and a dropdown of notifications from the signed-in user's Firestore subcollection, with mark-as-read.",
+      "docs": "Built for create-forgestack apps. It uses the template's src/hooks, src/context/usercontext and src/lib/firebase, so start with: npx create-forgestack my-app",
+      "files": [
+        {
+          "path": "registry/forgestack/notification-bell/notification-bell.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "flame": "#e5091b",
+          "ember": "#ff5a00",
+          "gold": "#f5b400"
+        },
+        "dark": {
+          "flame": "#e5091b",
+          "ember": "#ff5a00",
+          "gold": "#f5b400"
+        }
+      },
+      "categories": [
+        "firebase"
+      ]
+    },
+    {
+      "name": "presence-avatars",
+      "type": "registry:component",
+      "title": "Presence avatars",
+      "description": "A stack of avatars with live green dots for who's online, backed by Realtime Database and onDisconnect.",
+      "docs": "Built for create-forgestack apps. It uses the template's src/hooks, src/context/usercontext and src/lib/firebase, so start with: npx create-forgestack my-app",
+      "files": [
+        {
+          "path": "registry/forgestack/presence-avatars/presence-avatars.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "flame": "#e5091b",
+          "ember": "#ff5a00",
+          "gold": "#f5b400"
+        },
+        "dark": {
+          "flame": "#e5091b",
+          "ember": "#ff5a00",
+          "gold": "#f5b400"
+        }
+      },
+      "categories": [
+        "firebase"
+      ]
+    },
+    {
+      "name": "reaction-bar",
+      "type": "registry:component",
+      "title": "Reaction bar",
+      "description": "Emoji reactions with live counts and one reaction per person. Tap again to remove it.",
+      "docs": "Built for create-forgestack apps. It uses the template's src/hooks, src/context/usercontext and src/lib/firebase, so start with: npx create-forgestack my-app",
+      "files": [
+        {
+          "path": "registry/forgestack/reaction-bar/reaction-bar.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "flame": "#e5091b",
+          "ember": "#ff5a00",
+          "gold": "#f5b400"
+        },
+        "dark": {
+          "flame": "#e5091b",
+          "ember": "#ff5a00",
+          "gold": "#f5b400"
+        }
+      },
+      "categories": [
+        "firebase"
+      ]
+    },
+    {
+      "name": "activity-feed",
+      "type": "registry:component",
+      "title": "Activity feed",
+      "description": "A live timeline of who did what, with colour-coded icon tiles and relative times.",
+      "docs": "Built for create-forgestack apps. It uses the template's src/hooks, src/context/usercontext and src/lib/firebase, so start with: npx create-forgestack my-app",
+      "files": [
+        {
+          "path": "registry/forgestack/activity-feed/activity-feed.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "flame": "#e5091b",
+          "ember": "#ff5a00",
+          "gold": "#f5b400"
+        },
+        "dark": {
+          "flame": "#e5091b",
+          "ember": "#ff5a00",
+          "gold": "#f5b400"
+        }
+      },
+      "categories": [
+        "firebase"
+      ]
+    },
+    {
+      "name": "review-card",
+      "type": "registry:component",
+      "title": "Review card",
+      "description": "Star ratings with a live average and distribution, plus a form that saves one review per person.",
+      "docs": "Built for create-forgestack apps. It uses the template's src/hooks, src/context/usercontext and src/lib/firebase, so start with: npx create-forgestack my-app",
+      "files": [
+        {
+          "path": "registry/forgestack/review-card/review-card.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "flame": "#e5091b",
+          "ember": "#ff5a00",
+          "gold": "#f5b400"
+        },
+        "dark": {
+          "flame": "#e5091b",
+          "ember": "#ff5a00",
+          "gold": "#f5b400"
+        }
+      },
+      "categories": [
+        "firebase"
+      ]
+    },
+    {
       "name": "pricing-table",
       "type": "registry:component",
       "title": "Pricing table",

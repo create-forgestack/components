@@ -26,13 +26,37 @@ export const firebaseUpload: UploadFn = async (file, path, onProgress) => {
   return res.data;
 };
 
+const STORAGE_MESSAGES: Record<string, string> = {
+  "storage/unauthorized": "You don't have permission to upload here. Check your Storage rules.",
+  "storage/unauthenticated": "Sign in to upload files.",
+  "storage/quota-exceeded": "Storage is full. Free up space or upgrade the Firebase plan.",
+  "storage/retry-limit-exceeded": "Couldn't reach storage. Check your connection and try again.",
+  "storage/canceled": "Upload cancelled.",
+};
+
+/**
+ * Turns an upload error into a sentence a person can act on. Messages from your own server
+ * (create-forgestack's /api/upload) are already written for people, so they are shown as they are.
+ */
+export function uploadErrorMessage(error: unknown) {
+  const code = (error as { code?: string })?.code;
+  if (code && STORAGE_MESSAGES[code]) return STORAGE_MESSAGES[code];
+  const message = error instanceof Error ? error.message : typeof error === "string" ? error : "";
+  // Templates before 2.4 put the raw HTTP status in the message.
+  const status = /^(?:Server upload failed|Error uploading image): (\d{3})/.exec(message)?.[1];
+  if (status === "413") return "That file is too big for the server.";
+  if (status === "401" || status === "403") return "Sign in to upload files.";
+  if (status) return "The upload didn't go through. Try again.";
+  return message || "The upload didn't go through. Try again.";
+}
+
 type Item = { id: string; file: File; progress: number | null; status: "uploading" | "done" | "error"; url?: string; error?: string };
 
 export interface UploadDropzoneProps {
   /** Same as the input's accept, like "image/*" or ".pdf,.csv". */
   accept?: string;
   multiple?: boolean;
-  /** Files larger than this are refused before upload. */
+  /** Files larger than this are refused before upload. 4 MB matches the template's /api/upload limit. */
   maxSizeMB?: number;
   /** Where each file goes in the bucket. Defaults to `uploads/<time>-<name>`. */
   path?: (file: File) => string;
@@ -54,7 +78,7 @@ function size(bytes: number) {
 export function UploadDropzone({
   accept,
   multiple = true,
-  maxSizeMB = 10,
+  maxSizeMB = 4,
   path = (f) => `uploads/${Date.now()}-${f.name.replace(/[^\w.-]+/g, "-")}`,
   provider = "firebase",
   upload: uploadProp,
@@ -81,7 +105,7 @@ export function UploadDropzone({
     for (const file of list) {
       const id = `${file.name}-${file.size}-${Math.random().toString(36).slice(2, 7)}`;
       if (file.size > maxSizeMB * 1024 ** 2) {
-        setItems((l) => [...l, { id, file, progress: 0, status: "error", error: `Over ${maxSizeMB} MB` }]);
+        setItems((l) => [...l, { id, file, progress: 0, status: "error", error: `Over the ${maxSizeMB} MB limit` }]);
         continue;
       }
       setItems((l) => [...l, { id, file, progress: null, status: "uploading" }]);
@@ -90,7 +114,7 @@ export function UploadDropzone({
           patch(id, { status: "done", progress: 100, url });
           onUploaded?.(url, file);
         })
-        .catch(() => patch(id, { status: "error", error: "Upload failed" }));
+        .catch((e) => patch(id, { status: "error", error: uploadErrorMessage(e) }));
     }
   }
 
@@ -158,7 +182,7 @@ export function UploadDropzone({
                       it.status === "error" ? "text-flame" : "text-muted-foreground",
                     )}
                   >
-                    {it.status === "error" ? it.error : it.status === "done" ? size(it.file.size) : it.progress === null ? "Uploading…" : `${Math.round(it.progress)}%`}
+                    {it.status === "error" ? "Failed" : it.status === "done" ? size(it.file.size) : it.progress === null ? "Uploading…" : `${Math.round(it.progress)}%`}
                   </span>
                 </div>
                 <div className="mt-2 h-1 overflow-hidden rounded-full bg-muted">
@@ -171,6 +195,11 @@ export function UploadDropzone({
                     style={it.status === "uploading" && it.progress === null ? undefined : { width: `${it.status === "error" ? 100 : it.progress}%` }}
                   />
                 </div>
+                {it.status === "error" && (
+                  <p role="alert" className="mt-1.5 text-xs text-flame dark:text-[#ff8a92]">
+                    {it.error}
+                  </p>
+                )}
               </div>
               {it.status === "done" ? (
                 <span className="grid size-7 shrink-0 place-items-center rounded-full bg-emerald-500/10 text-emerald-600">

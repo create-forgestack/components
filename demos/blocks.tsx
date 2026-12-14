@@ -105,9 +105,14 @@ export function UploadDropzoneDemo() {
   return (
     <UploadDropzone
       className="max-w-md"
-      maxSizeMB={25}
-      hint="Demo: files stay in your browser"
-      upload={async (_file, _path, onProgress) => {
+      maxSizeMB={4}
+      hint="Demo: images up to 4 MB, nothing leaves your browser"
+      upload={async (file, _path, onProgress) => {
+        // Acts like the template's /api/upload, which only takes images.
+        if (!file.type.startsWith("image/")) {
+          await wait(400);
+          throw new Error("Upload a JPEG, PNG, WebP, GIF or AVIF image.");
+        }
         for (let p = 0; p <= 100; p += 4 + Math.random() * 14) {
           onProgress(Math.min(p, 100));
           await wait(90);

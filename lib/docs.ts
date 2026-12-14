@@ -52,14 +52,13 @@ export default function Dashboard() {
   "upload-dropzone": {
     usage: `<UploadDropzone
   accept="image/*"
-  maxSizeMB={5}
   path={(file) => \`avatars/\${user.uid}/\${file.name}\`}
   onUploaded={(url) => saveAvatar(url)}
 />`,
     props: [
       ["accept", "string", "-", 'Same as the input, like "image/*".'],
       ["multiple", "boolean", "true", "Allow several files."],
-      ["maxSizeMB", "number", "10", "Bigger files are refused before upload."],
+      ["maxSizeMB", "number", "4", "Bigger files are refused before upload. Matches the template's /api/upload limit."],
       ["path", "(file) => string", "uploads/<time>-<name>", "Where the file goes in your bucket."],
       ["onUploaded", "(url, file) => void", "-", "Gets the download URL."],
       ["provider", '"firebase" | "imagekit"', '"firebase"', "uploadFile from useStorage, or sendData from useImageKit."],
@@ -68,6 +67,7 @@ export default function Dashboard() {
     notes: [
       "Storage rules decide who can write where. Match the path you pick here.",
       "Progress shows with create-forgestack 2.3 and later. Older templates show a moving bar instead.",
+      "If the upload is refused, the row shows why, using your server's own message (for example the ImageKit size or type rules).",
     ],
   },
   "waitlist-form": {
